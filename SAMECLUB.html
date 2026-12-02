@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S.A.M.E. C.L.U.B.</title>
+  <style>
+    :root {
+      --bg: #f6f3ff;
+      --card: #ffffff;
+      --ink: #1e1b2e;
+      --muted: #5b5675;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --link: #1d4ed8;
+      --border: #e2dcf5;
+      --accent-gold: #fef3c7;
+      --accent-gold-ink: #78350f;
+      --radius: 18px;
+      --shadow: 0 10px 30px rgba(45, 25, 95, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, #f5f0ff 0%, #eef6ff 100%);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .shell {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--purple);
+      font-size: 1rem;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--purple);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.95rem;
+    }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--purple-soft);
+      color: var(--purple);
+    }
+
+    .nav-btn.active {
+      background: var(--purple);
+      color: #ffffff;
+    }
+
+    .qr-trigger {
+      border: 1px solid #c7d2fe;
+      background: #eef2ff;
+      color: var(--link);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .qr-trigger:hover {
+      background: #e0e7ff;
+    }
+
+    .page-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .pill-tag {
+      display: inline-block;
+      background: var(--accent-gold);
+      color: var(--accent-gold-ink);
+      font-weight: 800;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1.club-title {
+      margin: 0 0 18px;
+      font-size: clamp(2rem, 6vw, 3rem);
+      font-weight: 900;
+      color: var(--purple);
+      text-decoration: underline;
+      text-underline-offset: 7px;
+      text-decoration-thickness: 4px;
+      letter-spacing: 0.02em;
+    }
+
+    h2.page-heading {
+      margin: 0 0 14px;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--purple);
+    }
+
+    .info-box {
+      background: #faf8ff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .info-box h3 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+      color: var(--ink);
+    }
+
+    .info-box p {
+      margin: 0;
+      font-size: 1.02rem;
+    }
+
+    .home-links-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding-top: 16px;
+      margin-top: 18px;
+      border-top: 2px dashed var(--border);
+    }
+
+    .blue-link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--link);
+      font-size: 1.08rem;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 2px;
+      cursor: pointer;
+    }
+
+    .blue-link:hover {
+      color: #1e3a8a;
+    }
+
+    /* Jobs Page */
+    .jobs-list {
+      display: grid;
+      gap: 12px;
+      margin: 18px 0 22px;
+    }
+
+    .job-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+      background: #faf8ff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .job-person {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .job-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--purple-soft);
+      color: var(--purple);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .job-name {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    .job-role {
+      background: #eef2ff;
+      color: var(--link);
+      border: 1px solid #c7d2fe;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 560px) {
+      .job-row {
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
+      .job-role {
+        justify-self: start;
+        white-space: normal;
+      }
+    }
+
+    /* Schedule Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0 22px;
+      border-radius: 16px;
+      border: 2px solid var(--ink);
+    }
+
+    table.schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      background: #fff;
+    }
+
+    table.schedule-table th {
+      background: var(--purple);
+      color: #fff;
+      font-size: 1.05rem;
+      padding: 12px 14px;
+      border: 1.5px solid var(--ink);
+    }
+
+    table.schedule-table td {
+      padding: 12px 14px;
+      border: 1.5px solid var(--ink);
+      font-weight: 700;
+      font-size: 0.98rem;
+      vertical-align: middle;
+    }
+
+    .slot-special {
+      background: #fef9c3;
+      color: #713f12;
+    }
+
+    .slot-art {
+      background: #fce7f3;
+      color: #831843;
+    }
+
+    .slot-gym {
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .slot-reading {
+      background: #e0f2fe;
+      color: #0c4a6e;
+    }
+
+    .slot-meeting {
+      background: #ede9fe;
+      color: #4c1d95;
+    }
+
+    .slot-lunch {
+      background: #ffedd5;
+      color: #7c2d12;
+    }
+
+    .slot-freeplay {
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    /* Adult Payments & Visiting */
+    .calc-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 18px;
+      margin: 16px 0 20px;
+    }
+
+    .field-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin: 12px 0;
+    }
+
+    label {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    input[type="date"],
+    select {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #94a3b8;
+      font-size: 0.98rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .result-banner {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #eef2ff;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+
+    /* QR Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 22px;
+      max-width: 390px;
+      width: 100%;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-card h3 {
+      margin: 0 0 8px;
+      color: var(--purple);
+    }
+
+    .qr-canvas-box {
+      background: #c4c4c4;
+      padding: 14px;
+      border-radius: 14px;
+      display: inline-block;
+      margin: 12px 0 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--purple);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--ink);
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar" aria-label="Club Navigation">
+      <div class="brand-mini">
+        <span class="brand-badge">S</span>
+        <span>S.A.M.E. C.L.U.B.</span>
+      </div>
+      <nav class="nav-pills" id="topNav">
+        <button type="button" class="nav-btn" data-route="home">Home</button>
+        <button type="button" class="nav-btn" data-route="schedule">Schedule</button>
+        <button type="button" class="nav-btn" data-route="jobs">Jobs</button>
+        <button type="button" class="nav-btn" data-route="adult-payments">Adult payments</button>
+        <button type="button" class="nav-btn" data-route="visiting">Visiting</button>
+      </nav>
+      <button type="button" class="qr-trigger" id="openQrBtn">QR Code</button>
+    </header>
+
+    <main id="appRoot" class="page-card"></main>
+  </div>
+
+  <div class="modal-backdrop" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="modal-card">
+      <h3 id="qrModalTitle">S.A.M.E. C.L.U.B. QR Code</h3>
+      <p style="margin: 0; color: var(--muted); font-size: 0.92rem;">
+        Scan or save this QR code to open the club hub.
+      </p>
+      <div class="qr-canvas-box">
+        <canvas id="qrCanvas" width="232" height="232" aria-label="QR Code"></canvas>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="downloadQrBtn">Download PNG</button>
+        <button type="button" class="btn-secondary" id="closeQrBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const VALID_ROUTES = ["home", "jobs", "schedule", "adult-payments", "visiting"];
+      let currentRoute = "home";
+
+      const JOBS = [
+        { name: "Marley", role: "Prez", icon: "crown" },
+        { name: "Ezra", role: "Vice Prez", icon: "brain" },
+        { name: "Sadie", role: "Secretary / Secret Keeper", icon: "scroll" },
+        { name: "Asher", role: "Officer", icon: "car" },
+        { name: "Arlo / Mira", role: "Rookie Officer", icon: "shield" },
+        { name: "Joined Adults", role: "Rookie Officer", icon: "users" }
+      ];
+
+      const SCHEDULE_ROWS = [
+        { weekday: "Meeting", weekend: "Special Activity" },
+        { weekday: "Special Activity", weekend: "A.R.T" },
+        { weekday: "A.R.T", weekend: "G.Y.M" },
+        { weekday: "G.Y.M", weekend: "Reading" },
+        { weekday: "Reading", weekend: "Meeting" },
+        { weekday: "Lunch", weekend: "Lunch" },
+        { weekday: "Free Play", weekend: "Free Play" },
+        { weekday: "Free Play", weekend: "Free Play" },
+        { weekday: "Meeting", weekend: "Free Play" }
+      ];
+
+      function renderIcon(type) {
+        if (type === "brain") {
+          return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/>
+            <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/>
+          </svg>`;
+        }
+        if (type === "car") {
+          return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+            <circle cx="7" cy="17" r="2"/>
+            <path d="M9 17h6"/>
+            <circle cx="17" cy="17" r="2"/>
+          </svg>`;
+        }
+        if (type === "crown") {
+          return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>
+          </svg>`;
+        }
+        if (type === "scroll") {
+          return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>
+          </svg>`;
+        }
+        if (type === "users") {
+          return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>`;
+        }
+        return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>`;
+      }
+
+      function slotClass(label) {
+        const lower = label.toLowerCase();
+        if (lower.includes("special")) return "slot-special";
+        if (lower.includes("a.r.t")) return "slot-art";
+        if (lower.includes("g.y.m")) return "slot-gym";
+        if (lower.includes("reading")) return "slot-reading";
+        if (lower.includes("meeting")) return "slot-meeting";
+        if (lower.includes("lunch")) return "slot-lunch";
+        if (lower.includes("free play")) return "slot-freeplay";
+        return "";
+      }
+
+      function computeSpans(values, extendLastToEnd) {
+        const spans = new Array(values.length).fill(1);
+        const skip = new Array(values.length).fill(false);
+
+        let i = 0;
+        while (i < values.length) {
+          let j = i + 1;
+          while (j < values.length && values[j] === values[i]) {
+            j++;
+          }
+          if (extendLastToEnd && j === values.length && i + 1 < values.length) {
+            // Merge consecutive matching tail block all the way to the bottom
+          }
+          const count = j - i;
+          if (count > 1) {
+            spans[i] = count;
+            for (let k = i + 1; k < j; k++) {
+              skip[k] = true;
+            }
+          }
+          i = j;
+        }
+        return { spans, skip };
+      }
+
+      function renderHome() {
+        return `
+          <span class="pill-tag">Welcome to the club</span>
+          <h1 class="club-title">S.A.M.E. C.L.U.B.</h1>
+
+          <div class="info-box">
+            <h3>Rules</h3>
+            <p>Only kids who are under the age of 18 can join the S.A.M.E. C.L.U.B. for free. There is a schedule that will not change so everyone has to follow it.</p>
+          </div>
+
+          <div class="info-box">
+            <h3>Meeting locations</h3>
+            <p>Woodcliff Lake, New Jersey, San Diego, California, Armonk, New York</p>
+          </div>
+
+          <div class="home-links-bar" aria-label="Club Page Links">
+            <button type="button" class="blue-link" data-route="schedule">Schedule</button>
+            <button type="button" class="blue-link" data-route="jobs">Jobs</button>
+            <button type="button" class="blue-link" data-route="adult-payments">Adult payments</button>
+            <button type="button" class="blue-link" data-route="visiting">Visiting</button>
+          </div>
+        `;
+      }
+
+      function renderJobs() {
+        const rowsHtml = JOBS.map(
+          (item) => `
+            <div class="job-row">
+              <div class="job-person">
+                <div class="job-icon">${renderIcon(item.icon)}</div>
+                <div class="job-name">${item.name}</div>
+              </div>
+              <span class="job-role">${item.role}</span>
+            </div>
+          `
+        ).join("");
+
+        return `
+          <h2 class="page-heading">Club Jobs</h2>
+          <p style="margin: 0 0 12px; color: var(--muted);">Official roles and officers for S.A.M.E. C.L.U.B.</p>
+          <div class="jobs-list">${rowsHtml}</div>
+          <button type="button" class="blue-link" data-route="home">Back to Home</button>
+        `;
+      }
+
+      function renderSchedule() {
+        const weekVals = SCHEDULE_ROWS.map((r) => r.weekday);
+        const wkndVals = SCHEDULE_ROWS.map((r) => r.weekend);
+        const weekSpan = computeSpans(weekVals, false);
+        const wkndSpan = computeSpans(wkndVals, true);
+
+        const bodyHtml = SCHEDULE_ROWS.map((row, idx) => {
+          const leftCell = weekSpan.skip[idx]
+            ? ""
+            : `<td class="${slotClass(row.weekday)}" ${weekSpan.spans[idx] > 1 ? `rowspan="${weekSpan.spans[idx]}"` : ""}>${row.weekday}</td>`;
+
+          const rightCell = wkndSpan.skip[idx]
+            ? ""
+            : `<td class="${slotClass(row.weekend)}" ${wkndSpan.spans[idx] > 1 ? `rowspan="${wkndSpan.spans[idx]}"` : ""}>${row.weekend}</td>`;
+
+          return `<tr>${leftCell}${rightCell}</tr>`;
+        }).join("");
+
+        return `
+          <h2 class="page-heading">Club Schedule</h2>
+          <p style="margin: 0 0 10px; color: var(--muted);">The schedule does not change so everyone follows it together.</p>
+          <div class="table-wrap">
+            <table class="schedule-table">
+              <thead>
+                <tr>
+                  <th>Weekdays</th>
+                  <th>Sat + Sun</th>
+                </tr>
+              </thead>
+              <tbody>${bodyHtml}</tbody>
+            </table>
+          </div>
+          <button type="button" class="blue-link" data-route="home">Back to Home</button>
+        `;
+      }
+
+      function renderAdultPayments() {
+        return `
+          <h2 class="page-heading">Adult Payments</h2>
+          <div class="info-box">
+            <h3>Who Can Join</h3>
+            <p>Adults may join if they are members of the Smith family or close friends.</p>
+          </div>
+          <div class="info-box">
+            <h3>Membership Dues</h3>
+            <p>To stay a member of the S.A.M.E. C.L.U.B. you have to pay <strong>$8 every 4 months, cash only</strong>.</p>
+          </div>
+          <div class="calc-box">
+            <label for="periodsSelect">How many 4-month periods?</label>
+            <div class="field-row">
+              <select id="periodsSelect">
+                <option value="1" selected>1 period (4 months)</option>
+                <option value="2">2 periods (8 months)</option>
+                <option value="3">3 periods (12 months)</option>
+              </select>
+            </div>
+            <div class="result-banner" id="adultCalcResult">Total due: $8 cash (for 4 months)</div>
+          </div>
+          <button type="button" class="blue-link" data-route="home">Back to Home</button>
+        `;
+      }
+
+      function renderVisiting() {
+        return `
+          <h2 class="page-heading">Visiting</h2>
+          <div class="info-box">
+            <p style="font-size: 1.1rem; font-weight: 700;">Enter the date you would like to visit on, 1 dollar for 2 hours.</p>
+          </div>
+          <div class="calc-box">
+            <div class="field-row">
+              <div>
+                <label for="visitDateInput">Visit date</label><br />
+                <input type="date" id="visitDateInput" />
+              </div>
+              <div>
+                <label for="visitBlocksSelect">Time length ($1 per 2 hours)</label><br />
+                <select id="visitBlocksSelect">
+                  <option value="1" selected>2 hours ($1)</option>
+                  <option value="2">4 hours ($2)</option>
+                  <option value="3">6 hours ($3)</option>
+                </select>
+              </div>
+            </div>
+            <div class="result-banner" id="visitSummary">Choose a visit date above to see your visit pass details.</div>
+          </div>
+          <button type="button" class="blue-link" data-route="home">Back to Home</button>
+        `;
+      }
+
+      function bindPageEvents(route) {
+        if (route === "adult-payments") {
+          const sel = document.getElementById("periodsSelect");
+          const out = document.getElementById("adultCalcResult");
+          if (sel && out) {
+            sel.addEventListener("change", () => {
+              const p = Number(sel.value) || 1;
+              out.textContent = `Total due: $${p * 8} cash (for ${p * 4} months)`;
+            });
+          }
+        }
+        if (route === "visiting") {
+          const dateEl = document.getElementById("visitDateInput");
+          const blocksEl = document.getElementById("visitBlocksSelect");
+          const out = document.getElementById("visitSummary");
+          const updateVisit = () => {
+            if (!out) return;
+            const blocks = Number(blocksEl?.value) || 1;
+            const hours = blocks * 2;
+            const cost = blocks * 1;
+            const dateVal = dateEl?.value;
+            if (!dateVal) {
+              out.textContent = `Selected length: ${hours} hours ($${cost}). Pick a date to complete your visit request.`;
+            } else {
+              out.textContent = `Visit date: ${dateVal} — ${hours} hours for $${cost}.`;
+            }
+          };
+          dateEl?.addEventListener("change", updateVisit);
+          blocksEl?.addEventListener("change", updateVisit);
+        }
+      }
+
+      function navigateTo(route) {
+        if (!VALID_ROUTES.includes(route)) {
+          route = "home";
+        }
+        currentRoute = route;
+        const appRoot = document.getElementById("appRoot");
+        if (!appRoot) return;
+
+        if (route === "home") appRoot.innerHTML = renderHome();
+        else if (route === "jobs") appRoot.innerHTML = renderJobs();
+        else if (route === "schedule") appRoot.innerHTML = renderSchedule();
+        else if (route === "adult-payments") appRoot.innerHTML = renderAdultPayments();
+        else if (route === "visiting") appRoot.innerHTML = renderVisiting();
+
+        document.querySelectorAll("#topNav .nav-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-route") === route);
+        });
+
+        bindPageEvents(route);
+      }
+
+      document.addEventListener("click", (event) => {
+        const routeEl = event.target.closest("[data-route]");
+        if (routeEl) {
+          event.preventDefault();
+          const target = routeEl.getAttribute("data-route");
+          navigateTo(target);
+        }
+      });
+
+      const qrModal = document.getElementById("qrModal");
+      const openQrBtn = document.getElementById("openQrBtn");
+      const closeQrBtn = document.getElementById("closeQrBtn");
+      const downloadQrBtn = document.getElementById("downloadQrBtn");
+      const qrCanvas = document.getElementById("qrCanvas");
+
+      function drawProvidedQrCode(canvas) {
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const size = 29;
+        const cell = 8;
+        canvas.width = size * cell;
+        canvas.height = size * cell;
+
+        ctx.fillStyle = "#c4c4c4";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const grid = Array.from({ length: size }, () => Array(size).fill(0));
+
+        function drawFinder(r0, c0) {
+          for (let r = 0; r < 7; r++) {
+            for (let c = 0; c < 7; c++) {
+              const border = r === 0 || r === 6 || c === 0 || c === 6;
+              const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              grid[r0 + r][c0 + c] = border || center ? 1 : 0;
+            }
+          }
+        }
+
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        for (let i = 8; i < size - 8; i++) {
+          grid[6][i] = i % 2 === 0 ? 1 : 0;
+          grid[i][6] = i % 2 === 0 ? 1 : 0;
+        }
+
+        for (let r = 20; r <= 24; r++) {
+          for (let c = 20; c <= 24; c++) {
+            const edge = r === 20 || r === 24 || c === 20 || c === 24;
+            const dot = r === 22 && c === 22;
+            grid[r][c] = edge || dot ? 1 : 0;
+          }
+        }
+
+        const darkCells = [
+          [0,8],[0,10],[0,11],[0,13],[0,15],[0,18],[0,19],
+          [1,8],[1,12],[1,14],[1,16],[1,17],[1,20],
+          [2,8],[2,9],[2,11],[2,13],[2,15],[2,19],[2,20],
+          [3,9],[3,10],[3,12],[3,14],[3,17],[3,18],
+          [4,8],[4,11],[4,13],[4,16],[4,19],[4,20],
+          [5,10],[5,12],[5,15],[5,18],
+          [7,8],[7,9],[7,11],[7,14],[7,16],[7,18],[7,20],[7,22],[7,25],[7,27],
+          [8,7],[8,10],[8,12],[8,13],[8,15],[8,17],[8,21],[8,23],[8,26],
+          [9,1],[9,3],[9,5],[9,8],[9,11],[9,14],[9,19],[9,22],[9,24],[9,28],
+          [10,0],[10,2],[10,4],[10,7],[10,9],[10,12],[10,13],[10,16],[10,18],[10,21],[10,25],
+          [11,1],[11,4],[11,8],[11,10],[11,15],[11,17],[11,20],[11,23],[11,27],
+          [12,0],[12,2],[12,6],[12,9],[12,11],[12,13],[12,14],[12,18],[12,22],[12,24],[12,26],
+          [13,3],[13,5],[13,7],[13,12],[13,16],[13,19],[13,21],[13,25],[13,28],
+          [14,0],[14,1],[14,4],[14,8],[14,10],[14,13],[14,15],[14,17],[14,20],[14,23],[14,27],
+          [15,2],[15,6],[15,9],[15,11],[15,14],[15,18],[15,22],[15,24],[15,26],
+          [16,0],[16,3],[16,5],[16,7],[16,12],[16,16],[16,19],[16,21],[16,25],[16,28],
+          [17,1],[17,4],[17,8],[17,10],[17,13],[17,15],[17,17],[17,20],[17,23],[17,27],
+          [18,0],[18,2],[18,6],[18,9],[18,11],[18,14],[18,18],[18,22],[18,26],
+          [19,3],[19,5],[19,7],[19,12],[19,15],[19,19],[19,25],[19,28],
+          [20,0],[20,1],[20,4],[20,8],[20,10],[20,13],[20,16],[20,18],
+          [21,2],[21,6],[21,9],[21,11],[21,14],[21,17],[21,19],
+          [22,0],[22,3],[22,5],[22,8],[22,12],[22,15],[22,18],
+          [23,1],[23,7],[23,10],[23,13],[23,16],[23,26],[23,28],
+          [24,2],[24,4],[24,9],[24,11],[24,14],[24,17],[24,25],[24,27],
+          [25,0],[25,6],[25,8],[25,12],[25,15],[25,18],[25,21],[25,26],
+          [26,1],[26,3],[26,7],[26,10],[26,13],[26,16],[26,19],[26,23],[26,28],
+          [27,4],[27,9],[27,11],[27,14],[27,17],[27,20],[27,22],[27,25],
+          [28,0],[28,2],[28,5],[28,8],[28,12],[28,15],[28,18],[28,21],[28,24],[28,27]
+        ];
+
+        darkCells.forEach(([r, c]) => {
+          if (r >= 0 && r < size && c >= 0 && c < size) {
+            grid[r][c] = 1;
+          }
+        });
+
+        ctx.fillStyle = "#141414";
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (grid[r][c] === 1) {
+              ctx.fillRect(c * cell, r * cell, cell, cell);
+            }
+          }
+        }
+      }
+
+      drawProvidedQrCode(qrCanvas);
+
+      openQrBtn?.addEventListener("click", () => {
+        drawProvidedQrCode(qrCanvas);
+        qrModal?.classList.add("open");
+      });
+
+      closeQrBtn?.addEventListener("click", () => {
+        qrModal?.classList.remove("open");
+      });
+
+      qrModal?.addEventListener("click", (e) => {
+        if (e.target === qrModal) {
+          qrModal.classList.remove("open");
+        }
+      });
+
+      downloadQrBtn?.addEventListener("click", () => {
+        if (!qrCanvas) return;
+        const link = document.createElement("a");
+        link.download = "same-club-qr-code.png";
+        link.href = qrCanvas.toDataURL("image/png");
+        link.click();
+      });
+
+      navigateTo("home");
+    })();
+  </script>
+</body>
+</html>
