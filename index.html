@@ -308,3 +308,395 @@
       inset: 0;
       background: rgba(15, 23, 42, 0.55);
       display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 22px;
+      max-width: 390px;
+      width: 100%;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .modal-card h3 {
+      margin: 0 0 8px;
+      color: #6d28d9;
+    }
+
+    .qr-canvas-box {
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 14px;
+      display: inline-block;
+      margin: 12px 0 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: #6d28d9;
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e1b2e;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar" aria-label="Club Navigation">
+      <div class="brand-mini">
+        <span class="brand-badge">S</span>
+        <span>S.A.M.E. C.L.U.B.</span>
+      </div>
+      <nav class="nav-pills" id="topNav">
+        <button type="button" class="nav-btn active" data-route="home">Home</button>
+        <button type="button" class="nav-btn" data-route="schedule">Schedule</button>
+        <button type="button" class="nav-btn" data-route="jobs">Jobs</button>
+        <button type="button" class="nav-btn" data-route="adult-payments">Adult payments</button>
+        <button type="button" class="nav-btn" data-route="visiting">Visiting</button>
+      </nav>
+      <button type="button" class="qr-trigger" id="openQrBtn">QR Code</button>
+    </header>
+
+    <main id="appRoot" class="page-card"></main>
+  </div>
+
+  <div class="modal-backdrop" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="modal-card">
+      <h3 id="qrModalTitle">S.A.M.E. C.L.U.B. QR Code</h3>
+      <p style="margin: 0; color: #5b5675; font-size: 0.92rem;">
+        Scan or save this QR code to open the club hub.
+      </p>
+      <div class="qr-canvas-box">
+        <canvas id="qrCanvas" width="232" height="232" aria-label="QR Code"></canvas>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="downloadQrBtn">Download PNG</button>
+        <button type="button" class="btn-secondary" id="closeQrBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var VALID_ROUTES = ["home", "jobs", "schedule", "adult-payments", "visiting"];
+
+      var JOBS = [
+        { name: "Marley", role: "Prez", icon: "👑" },
+        { name: "Ezra", role: "Vice Prez", icon: "🧠" },
+        { name: "Sadie", role: "Secretary / Secret Keeper", icon: "📜" },
+        { name: "Asher", role: "Officer", icon: "🚗" },
+        { name: "Arlo / Mira", role: "Rookie Officer", icon: "🛡️" },
+        { name: "Joined Adults", role: "Rookie Officer", icon: "👥" }
+      ];
+
+      var SCHEDULE_ROWS = [
+        { weekday: "Meeting", weekend: "Special Activity" },
+        { weekday: "Special Activity", weekend: "A.R.T" },
+        { weekday: "A.R.T", weekend: "G.Y.M" },
+        { weekday: "G.Y.M", weekend: "Reading" },
+        { weekday: "Reading", weekend: "Meeting" },
+        { weekday: "Lunch", weekend: "Lunch" },
+        { weekday: "Free Play", weekend: "Free Play" },
+        { weekday: "Free Play", weekend: "Free Play" },
+        { weekday: "Meeting", weekend: "Free Play" }
+      ];
+
+      function slotClass(label) {
+        var lower = label.toLowerCase();
+        if (lower.indexOf("special") !== -1) return "slot-special";
+        if (lower.indexOf("a.r.t") !== -1) return "slot-art";
+        if (lower.indexOf("g.y.m") !== -1) return "slot-gym";
+        if (lower.indexOf("reading") !== -1) return "slot-reading";
+        if (lower.indexOf("meeting") !== -1) return "slot-meeting";
+        if (lower.indexOf("lunch") !== -1) return "slot-lunch";
+        if (lower.indexOf("free play") !== -1) return "slot-freeplay";
+        return "";
+      }
+
+      function computeSpans(values) {
+        var spans = new Array(values.length).fill(1);
+        var skip = new Array(values.length).fill(false);
+        var i = 0;
+        while (i < values.length) {
+          var j = i + 1;
+          while (j < values.length && values[j] === values[i]) {
+            j++;
+          }
+          var count = j - i;
+          if (count > 1) {
+            spans[i] = count;
+            for (var k = i + 1; k < j; k++) {
+              skip[k] = true;
+            }
+          }
+          i = j;
+        }
+        return { spans: spans, skip: skip };
+      }
+
+      function renderHome() {
+        return (
+          '<span class="pill-tag">Welcome to the club</span>' +
+          '<h1 class="club-title">S.A.M.E. C.L.U.B.</h1>' +
+          '<div class="info-box"><h3>Rules</h3><p>Only kids who are under the age of 18 can join the S.A.M.E. C.L.U.B. for free. There is a schedule that will not change so everyone has to follow it.</p></div>' +
+          '<div class="info-box"><h3>Meeting locations</h3><p>Woodcliff Lake, New Jersey, San Diego, California, Armonk, New York</p></div>' +
+          '<div class="home-links-bar" aria-label="Club Page Links">' +
+          '<button type="button" class="blue-link" data-route="schedule">Schedule</button>' +
+          '<button type="button" class="blue-link" data-route="jobs">Jobs</button>' +
+          '<button type="button" class="blue-link" data-route="adult-payments">Adult payments</button>' +
+          '<button type="button" class="blue-link" data-route="visiting">Visiting</button>' +
+          '</div>'
+        );
+      }
+
+      function renderJobs() {
+        var rowsHtml = JOBS.map(function (item) {
+          return (
+            '<div class="job-row">' +
+            '<div class="job-person"><div class="job-icon">' + item.icon + '</div><div class="job-name">' + item.name + '</div></div>' +
+            '<span class="job-role">' + item.role + '</span>' +
+            '</div>'
+          );
+        }).join("");
+
+        return (
+          '<h2 class="page-heading">Club Jobs</h2>' +
+          '<p style="margin: 0 0 12px; color: #5b5675;">Official roles and officers for S.A.M.E. C.L.U.B.</p>' +
+          '<div class="jobs-list">' + rowsHtml + '</div>' +
+          '<button type="button" class="blue-link" data-route="home">Back to Home</button>'
+        );
+      }
+
+      function renderSchedule() {
+        var weekVals = SCHEDULE_ROWS.map(function (r) { return r.weekday; });
+        var wkndVals = SCHEDULE_ROWS.map(function (r) { return r.weekend; });
+        var weekSpan = computeSpans(weekVals);
+        var wkndSpan = computeSpans(wkndVals);
+
+        var bodyHtml = SCHEDULE_ROWS.map(function (row, idx) {
+          var leftCell = weekSpan.skip[idx]
+            ? ""
+            : '<td class="' + slotClass(row.weekday) + '"' + (weekSpan.spans[idx] > 1 ? ' rowspan="' + weekSpan.spans[idx] + '"' : '') + '>' + row.weekday + '</td>';
+
+          var rightCell = wkndSpan.skip[idx]
+            ? ""
+            : '<td class="' + slotClass(row.weekend) + '"' + (wkndSpan.spans[idx] > 1 ? ' rowspan="' + wkndSpan.spans[idx] + '"' : '') + '>' + row.weekend + '</td>';
+
+          return "<tr>" + leftCell + rightCell + "</tr>";
+        }).join("");
+
+        return (
+          '<h2 class="page-heading">Club Schedule</h2>' +
+          '<p style="margin: 0 0 10px; color: #5b5675;">The schedule does not change so everyone follows it together.</p>' +
+          '<div class="table-wrap"><table class="schedule-table"><thead><tr><th>Weekdays</th><th>Sat + Sun</th></tr></thead><tbody>' + bodyHtml + '</tbody></table></div>' +
+          '<button type="button" class="blue-link" data-route="home">Back to Home</button>'
+        );
+      }
+
+      function renderAdultPayments() {
+        return (
+          '<h2 class="page-heading">Adult Payments</h2>' +
+          '<div class="info-box"><h3>Who Can Join</h3><p>Adults may join if they are members of the Smith family or close friends.</p></div>' +
+          '<div class="info-box"><h3>Membership Dues</h3><p>To stay a member of the S.A.M.E. C.L.U.B. you have to pay <strong>$8 every 4 months, cash only</strong>.</p></div>' +
+          '<div class="calc-box">' +
+          '<label for="periodsSelect">How many 4-month periods?</label>' +
+          '<div class="field-row"><select id="periodsSelect"><option value="1" selected>1 period (4 months)</option><option value="2">2 periods (8 months)</option><option value="3">3 periods (12 months)</option></select></div>' +
+          '<div class="result-banner" id="adultCalcResult">Total due: $8 cash (for 4 months)</div>' +
+          '</div>' +
+          '<button type="button" class="blue-link" data-route="home">Back to Home</button>'
+        );
+      }
+
+      function renderVisiting() {
+        return (
+          '<h2 class="page-heading">Visiting</h2>' +
+          '<div class="info-box"><p style="font-size: 1.1rem; font-weight: 700;">Enter the date you would like to visit on, 1 dollar for 2 hours.</p></div>' +
+          '<div class="calc-box">' +
+          '<div class="field-row">' +
+          '<div><label for="visitDateInput">Visit date</label><br /><input type="date" id="visitDateInput" /></div>' +
+          '<div><label for="visitBlocksSelect">Time length ($1 per 2 hours)</label><br /><select id="visitBlocksSelect"><option value="1" selected>2 hours ($1)</option><option value="2">4 hours ($2)</option><option value="3">6 hours ($3)</option></select></div>' +
+          '</div>' +
+          '<div class="result-banner" id="visitSummary">Choose a visit date above to see your visit pass details.</div>' +
+          '</div>' +
+          '<button type="button" class="blue-link" data-route="home">Back to Home</button>'
+        );
+      }
+
+      function bindPageEvents(route) {
+        if (route === "adult-payments") {
+          var sel = document.getElementById("periodsSelect");
+          var out = document.getElementById("adultCalcResult");
+          if (sel && out) {
+            sel.addEventListener("change", function () {
+              var p = Number(sel.value) || 1;
+              out.textContent = "Total due: $" + (p * 8) + " cash (for " + (p * 4) + " months)";
+            });
+          }
+        }
+        if (route === "visiting") {
+          var dateEl = document.getElementById("visitDateInput");
+          var blocksEl = document.getElementById("visitBlocksSelect");
+          var out = document.getElementById("visitSummary");
+          var updateVisit = function () {
+            if (!out) return;
+            var blocks = Number(blocksEl ? blocksEl.value : 1) || 1;
+            var hours = blocks * 2;
+            var cost = blocks * 1;
+            var dateVal = dateEl ? dateEl.value : "";
+            if (!dateVal) {
+              out.textContent = "Selected length: " + hours + " hours ($" + cost + "). Pick a date to complete your visit request.";
+            } else {
+              out.textContent = "Visit date: " + dateVal + " — " + hours + " hours for $" + cost + ".";
+            }
+          };
+          if (dateEl) dateEl.addEventListener("change", updateVisit);
+          if (blocksEl) blocksEl.addEventListener("change", updateVisit);
+        }
+      }
+
+      function navigateTo(route) {
+        if (VALID_ROUTES.indexOf(route) === -1) {
+          route = "home";
+        }
+        var appRoot = document.getElementById("appRoot");
+        if (!appRoot) return;
+
+        if (route === "home") appRoot.innerHTML = renderHome();
+        else if (route === "jobs") appRoot.innerHTML = renderJobs();
+        else if (route === "schedule") appRoot.innerHTML = renderSchedule();
+        else if (route === "adult-payments") appRoot.innerHTML = renderAdultPayments();
+        else if (route === "visiting") appRoot.innerHTML = renderVisiting();
+
+        var navBtns = document.querySelectorAll("#topNav .nav-btn");
+        for (var i = 0; i < navBtns.length; i++) {
+          var btn = navBtns[i];
+          if (btn.getAttribute("data-route") === route) btn.classList.add("active");
+          else btn.classList.remove("active");
+        }
+
+        bindPageEvents(route);
+      }
+
+      document.addEventListener("click", function (event) {
+        var target = event.target;
+        while (target && target !== document) {
+          if (target.getAttribute && target.getAttribute("data-route")) {
+            event.preventDefault();
+            navigateTo(target.getAttribute("data-route"));
+            return;
+          }
+          target = target.parentNode;
+        }
+      });
+
+      var qrModal = document.getElementById("qrModal");
+      var openQrBtn = document.getElementById("openQrBtn");
+      var closeQrBtn = document.getElementById("closeQrBtn");
+      var downloadQrBtn = document.getElementById("downloadQrBtn");
+      var qrCanvas = document.getElementById("qrCanvas");
+
+      function drawProvidedQrCode(canvas) {
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext("2d");
+        var size = 29;
+        var cell = 8;
+        canvas.width = size * cell;
+        canvas.height = size * cell;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        var grid = [];
+        for (var r = 0; r < size; r++) {
+          grid[r] = [];
+          for (var c = 0; c < size; c++) {
+            grid[r][c] = 0;
+          }
+        }
+
+        var darkCells = [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 8], [0, 9], [0, 10], [0, 11], [0, 13], [0, 14], [0, 17], [0, 18], [0, 22], [0, 23], [0, 24], [0, 25], [0, 26], [0, 27], [0, 28], [1, 0], [1, 6], [1, 8], [1, 9], [1, 11], [1, 12], [1, 14], [1, 15], [1, 16], [1, 17], [1, 18], [1, 19], [1, 22], [1, 28], [2, 0], [2, 2], [2, 3], [2, 4], [2, 6], [2, 9], [2, 10], [2, 13], [2, 17], [2, 19], [2, 20], [2, 22], [2, 24], [2, 25], [2, 26], [2, 28], [3, 0], [3, 2], [3, 3], [3, 4], [3, 6], [3, 8], [3, 11], [3, 13], [3, 14], [3, 15], [3, 18], [3, 22], [3, 24], [3, 25], [3, 26], [3, 28], [4, 0], [4, 2], [4, 3], [4, 4], [4, 6], [4, 8], [4, 9], [4, 11], [4, 12], [4, 14], [4, 15], [4, 18], [4, 22], [4, 24], [4, 25], [4, 26], [4, 28], [5, 0], [5, 6], [5, 8], [5, 9], [5, 12], [5, 13], [5, 15], [5, 19], [5, 22], [5, 28], [6, 0], [6, 1], [6, 2], [6, 3], [6, 4], [6, 5], [6, 6], [6, 8], [6, 10], [6, 12], [6, 14], [6, 16], [6, 18], [6, 20], [6, 22], [6, 23], [6, 24], [6, 25], [6, 26], [6, 27], [6, 28], [7, 9], [7, 10], [7, 13], [7, 16], [7, 17], [7, 18], [8, 3], [8, 6], [8, 10], [8, 14], [8, 15], [8, 16], [8, 17], [8, 18], [8, 23], [8, 24], [8, 25], [8, 27], [8, 28], [9, 0], [9, 2], [9, 3], [9, 5], [9, 9], [9, 10], [9, 12], [9, 13], [9, 15], [9, 17], [9, 18], [9, 19], [9, 21], [9, 22], [9, 26], [9, 28], [10, 0], [10, 1], [10, 2], [10, 5], [10, 6], [10, 9], [10, 11], [10, 12], [10, 19], [10, 20], [10, 22], [10, 23], [10, 25], [10, 26], [10, 27], [11, 5], [11, 7], [11, 8], [11, 10], [11, 14], [11, 17], [11, 19], [11, 20], [11, 21], [11, 22], [11, 26], [11, 27], [12, 0], [12, 1], [12, 2], [12, 3], [12, 5], [12, 6], [12, 7], [12, 9], [12, 11], [12, 12], [12, 15], [12, 16], [12, 17], [12, 18], [12, 20], [12, 22], [12, 23], [12, 25], [13, 1], [13, 5], [13, 7], [13, 8], [13, 10], [13, 11], [13, 12], [13, 14], [13, 15], [13, 18], [13, 19], [13, 20], [13, 21], [13, 23], [13, 25], [13, 27], [14, 1], [14, 2], [14, 4], [14, 6], [14, 8], [14, 10], [14, 13], [14, 14], [14, 16], [14, 18], [14, 20], [14, 21], [14, 27], [14, 28], [15, 4], [15, 5], [15, 10], [15, 13], [15, 14], [15, 17], [15, 18], [15, 21], [15, 23], [15, 28], [16, 0], [16, 2], [16, 4], [16, 6], [16, 7], [16, 8], [16, 12], [16, 13], [16, 15], [16, 17], [16, 19], [16, 20], [16, 21], [17, 1], [17, 3], [17, 4], [17, 5], [17, 7], [17, 8], [17, 11], [17, 14], [17, 15], [17, 19], [17, 20], [17, 22], [17, 23], [17, 26], [17, 27], [17, 28], [18, 0], [18, 2], [18, 6], [18, 7], [18, 8], [18, 10], [18, 11], [18, 13], [18, 15], [18, 16], [18, 17], [18, 18], [18, 20], [18, 21], [18, 25], [18, 26], [18, 27], [18, 28], [19, 4], [19, 5], [19, 8], [19, 9], [19, 11], [19, 12], [19, 13], [19, 18], [19, 19], [19, 24], [19, 25], [19, 28], [20, 0], [20, 2], [20, 4], [20, 6], [20, 7], [20, 9], [20, 11], [20, 16], [20, 17], [20, 18], [20, 20], [20, 21], [20, 22], [20, 23], [20, 24], [20, 26], [20, 27], [20, 28], [21, 8], [21, 9], [21, 10], [21, 13], [21, 14], [21, 15], [21, 16], [21, 17], [21, 20], [21, 24], [21, 27], [21, 28], [22, 0], [22, 1], [22, 2], [22, 3], [22, 4], [22, 5], [22, 6], [22, 9], [22, 12], [22, 18], [22, 20], [22, 22], [22, 24], [22, 25], [22, 26], [22, 27], [23, 0], [23, 6], [23, 10], [23, 12], [23, 13], [23, 15], [23, 20], [23, 24], [23, 26], [24, 0], [24, 2], [24, 3], [24, 4], [24, 6], [24, 9], [24, 10], [24, 11], [24, 12], [24, 13], [24, 14], [24, 16], [24, 17], [24, 20], [24, 21], [24, 22], [24, 23], [24, 24], [24, 25], [24, 27], [24, 28], [25, 0], [25, 2], [25, 3], [25, 4], [25, 6], [25, 8], [25, 9], [25, 11], [25, 12], [25, 13], [25, 14], [25, 15], [25, 16], [25, 17], [25, 18], [25, 19], [25, 20], [25, 21], [25, 22], [25, 24], [25, 28], [26, 0], [26, 2], [26, 3], [26, 4], [26, 6], [26, 9], [26, 11], [26, 13], [26, 16], [26, 18], [26, 19], [26, 20], [26, 24], [26, 26], [26, 28], [27, 0], [27, 6], [27, 9], [27, 10], [27, 15], [27, 16], [27, 17], [27, 19], [27, 20], [27, 23], [27, 25], [27, 27], [28, 0], [28, 1], [28, 2], [28, 3], [28, 4], [28, 5], [28, 6], [28, 10], [28, 11], [28, 14], [28, 15], [28, 18], [28, 20], [28, 21], [28, 24], [28, 25], [28, 27]];
+
+        for (var k = 0; k < darkCells.length; k++) {
+          var dr = darkCells[k][0];
+          var dc = darkCells[k][1];
+          if (dr >= 0 && dr < size && dc >= 0 && dc < size) {
+            grid[dr][dc] = 1;
+          }
+        }
+
+        ctx.fillStyle = "#141414";
+        for (var row = 0; row < size; row++) {
+          for (var col = 0; col < size; col++) {
+            if (grid[row][col] === 1) {
+              ctx.fillRect(col * cell, row * cell, cell, cell);
+            }
+          }
+        }
+      }
+
+      drawProvidedQrCode(qrCanvas);
+
+      if (openQrBtn) {
+        openQrBtn.addEventListener("click", function () {
+          drawProvidedQrCode(qrCanvas);
+          if (qrModal) qrModal.classList.add("open");
+        });
+      }
+
+      if (closeQrBtn) {
+        closeQrBtn.addEventListener("click", function () {
+          if (qrModal) qrModal.classList.remove("open");
+        });
+      }
+
+      if (qrModal) {
+        qrModal.addEventListener("click", function (e) {
+          if (e.target === qrModal) {
+            qrModal.classList.remove("open");
+          }
+        });
+      }
+
+      if (downloadQrBtn) {
+        downloadQrBtn.addEventListener("click", function () {
+          if (!qrCanvas || !qrCanvas.toDataURL) return;
+          var link = document.createElement("a");
+          link.download = "same-club-qr-code.png";
+          link.href = qrCanvas.toDataURL("image/png");
+          link.click();
+        });
+      }
+
+      navigateTo("home");
+    })();
+  </script>
+</body>
+</html>
