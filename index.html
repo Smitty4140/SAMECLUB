@@ -4,178 +4,476 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>S.A.M.E. C.L.U.B.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    /* Apply the saved club color before the page paints (no flash of purple) */
+    try {
+      var savedTheme = localStorage.getItem("sameClubTheme");
+      if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+    } catch (e) {}
+  </script>
   <style>
-    * {
-      box-sizing: border-box;
+    :root {
+      /* Club color (changes with the color picker) */
+      --purple: #7e22ce;
+      --purple-dark: #581c87;
+      --purple-soft: #f5efff;
+      --purple-line: #e9ddfb;
+      --accent-shadow: #efe4fc;
+      --accent-faint: #f1ebfb;
+      --accent-mid: #c4a6f3;
+      --accent-glow: #f1e6ff;
+      --accent-hover: #ede2ff;
+      --accent-divider: #9a4fe0;
+
+      /* Fixed colors */
+      --yellow: #facc15;
+      --yellow-soft: #fffbea;
+      --yellow-line: #fde68a;
+      --blue: #1d4ed8;
+      --blue-dark: #1e40af;
+      --ink: #1f1a33;
+      --muted: #6b6588;
+      --card: #ffffff;
+      --radius-lg: 26px;
+      --radius-md: 18px;
+      --font-fun: "Fredoka", "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+      --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
+
+    [data-theme="ocean"] {
+      --purple: #0369a1; --purple-dark: #0c4a6e; --purple-soft: #eef8ff; --purple-line: #cfe9fb;
+      --accent-shadow: #dcf0fd; --accent-faint: #e6f4fd; --accent-mid: #7cc4ef; --accent-glow: #def1fd;
+      --accent-hover: #dbeffc; --accent-divider: #3b8fc4;
+    }
+    [data-theme="green"] {
+      --purple: #15803d; --purple-dark: #14532d; --purple-soft: #effcf3; --purple-line: #ccefd8;
+      --accent-shadow: #dcf5e4; --accent-faint: #e6f7ec; --accent-mid: #86d3a1; --accent-glow: #dcf5e4;
+      --accent-hover: #d5f2df; --accent-divider: #3f9d61;
+    }
+    [data-theme="sunset"] {
+      --purple: #c2410c; --purple-dark: #7c2d12; --purple-soft: #fff4ec; --purple-line: #fbdcc8;
+      --accent-shadow: #fde7d8; --accent-faint: #fdeee3; --accent-mid: #f4a77c; --accent-glow: #fde4d3;
+      --accent-hover: #fde3d1; --accent-divider: #d9642f;
+    }
+    [data-theme="pink"] {
+      --purple: #be185d; --purple-dark: #831843; --purple-soft: #fff0f6; --purple-line: #fbd3e4;
+      --accent-shadow: #fde2ee; --accent-faint: #fdebf3; --accent-mid: #f19ac0; --accent-glow: #fde0ec;
+      --accent-hover: #fcdbe9; --accent-divider: #d6457f;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: #f5f0ff;
-      color: #1e1b2e;
-      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: var(--font-body);
+      color: var(--ink);
+      line-height: 1.55;
+      background:
+        radial-gradient(900px 500px at 10% 0%, #fff1f6 0%, transparent 60%),
+        radial-gradient(800px 600px at 90% 10%, var(--purple-soft) 0%, transparent 60%),
+        radial-gradient(900px 700px at 50% 100%, #ffefd6 0%, transparent 65%),
+        #fff8ec;
+      background-attachment: fixed;
     }
 
-    .shell {
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 20px 16px 48px;
+    button { font-family: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--yellow);
+      outline-offset: 3px;
+      border-radius: 8px;
+    }
+
+    /* ---------- Fun animations ---------- */
+    @keyframes pop-in {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0); }
+      20% { transform: rotate(-8deg) scale(1.08); }
+      40% { transform: rotate(7deg) scale(1.08); }
+      60% { transform: rotate(-4deg); }
+      80% { transform: rotate(3deg); }
+    }
+
+    @keyframes boing {
+      0%, 100% { transform: scale(1); }
+      30% { transform: scale(1.08); }
+      55% { transform: scale(0.96); }
+      75% { transform: scale(1.03); }
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-3px) rotate(3deg); }
+    }
+
+    .wiggle { animation: wiggle 0.55s ease; }
+    .boing { animation: boing 0.5s ease; }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2000;
+    }
+
+    /* ---------- Header ---------- */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--purple-line);
     }
 
     .topbar {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: #ffffff;
-      border: 1px solid #e2dcf5;
-      border-radius: 18px;
-      padding: 12px 16px;
-      margin-bottom: 18px;
     }
 
     .brand-mini {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      color: #6d28d9;
-      font-size: 1rem;
+      gap: 11px;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
     }
 
     .brand-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: #6d28d9;
-      color: #ffffff;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--purple);
+      color: var(--yellow);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-weight: 900;
+      font-family: var(--font-fun);
+      font-weight: 700;
+      font-size: 1.3rem;
+      box-shadow: 0 3px 0 var(--purple-dark);
+      transform: rotate(-4deg);
+      transition: transform 0.2s ease;
+    }
+
+    .brand-mini:hover .brand-badge { transform: rotate(4deg) scale(1.05); }
+
+    .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+
+    .brand-name {
+      font-family: var(--font-fun);
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--purple);
+      letter-spacing: 0.3px;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .nav-pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 4px;
+      background: var(--purple-soft);
+      border: 1.5px solid var(--purple-line);
+      border-radius: 14px;
+      padding: 4px;
     }
 
     .nav-btn {
-      border: 1px solid transparent;
+      border: 0;
       background: transparent;
-      color: #5b5675;
-      font-weight: 700;
-      font-size: 0.88rem;
-      padding: 7px 12px;
-      border-radius: 999px;
+      color: var(--purple-dark);
+      font-weight: 600;
+      font-size: 0.86rem;
+      padding: 7px 11px;
+      border-radius: 10px;
       cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
     }
 
-    .nav-btn:hover {
-      background: #ede9fe;
-      color: #6d28d9;
-    }
+    .nav-btn:hover { background: #ffffff; color: var(--purple); }
 
     .nav-btn.active {
-      background: #6d28d9;
+      background: var(--purple);
       color: #ffffff;
+      box-shadow: 0 2px 0 var(--purple-dark);
     }
 
     .qr-trigger {
-      border: 1px solid #c7d2fe;
-      background: #eef2ff;
-      color: #1d4ed8;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 0;
+      background: var(--blue);
+      color: #ffffff;
       font-weight: 700;
-      font-size: 0.88rem;
-      padding: 7px 13px;
-      border-radius: 999px;
+      font-size: 0.92rem;
+      padding: 10px 16px;
+      border-radius: 14px;
       cursor: pointer;
+      box-shadow: 0 3px 0 var(--blue-dark);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .qr-trigger:hover { transform: translateY(-1px); }
+    .qr-trigger:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--blue-dark); }
+
+    .qr-trigger svg { width: 17px; height: 17px; }
+
+    /* ---------- Page card ---------- */
+    .shell {
+      flex: 1;
+      width: 100%;
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 36px 16px 56px;
     }
 
     .page-card {
-      background: #ffffff;
-      border: 1px solid #e2dcf5;
-      border-radius: 24px;
-      padding: 28px 24px;
+      background: var(--card);
+      border: 2px solid var(--purple-line);
+      border-radius: var(--radius-lg);
+      padding: 36px 32px;
+      box-shadow: 0 6px 0 var(--accent-shadow), 0 24px 48px rgba(31, 26, 51, 0.07);
+      animation: pop-in 0.28s ease;
+    }
+
+    .page-head {
+      text-align: center;
+      padding-bottom: 22px;
+      margin-bottom: 26px;
+      border-bottom: 2px solid var(--accent-faint);
     }
 
     .pill-tag {
       display: inline-block;
-      background: #fef3c7;
+      background: #fde68a;
       color: #78350f;
       font-weight: 800;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
+      letter-spacing: 1px;
       text-transform: uppercase;
-      padding: 5px 12px;
+      padding: 5px 14px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     h1.club-title {
-      margin: 0 0 18px;
-      font-size: 2.4rem;
-      font-weight: 900;
-      color: #6d28d9;
+      margin: 0;
+      font-family: var(--font-fun);
+      font-size: clamp(2.5rem, 8vw, 4rem);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--purple);
       text-decoration: underline;
-      text-underline-offset: 7px;
-      text-decoration-thickness: 4px;
+      text-underline-offset: 10px;
+      text-decoration-thickness: 5px;
+      text-shadow: 0 3px 0 var(--accent-glow);
     }
 
     h2.page-heading {
-      margin: 0 0 14px;
-      font-size: 1.65rem;
-      font-weight: 800;
-      color: #6d28d9;
+      margin: 0;
+      font-family: var(--font-fun);
+      font-size: clamp(2rem, 6vw, 2.6rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--purple);
     }
 
+    .page-sub {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    /* ---------- Info boxes ---------- */
     .info-box {
-      background: #faf8ff;
-      border: 1px solid #e2dcf5;
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 18px;
+      background: var(--purple-soft);
+      border: 2px solid var(--purple-line);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    .info-box.yellow {
+      background: var(--yellow-soft);
+      border-color: var(--yellow-line);
+    }
+
+    .info-box.blue {
+      background: #eff4ff;
+      border-color: #cddcff;
     }
 
     .info-box h3 {
       margin: 0 0 8px;
-      font-size: 1.1rem;
-      color: #1e1b2e;
+      font-family: var(--font-fun);
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
     }
+
+    .info-box h3 .h-label {
+      color: var(--purple);
+      text-decoration: underline;
+      text-underline-offset: 5px;
+      text-decoration-thickness: 3px;
+    }
+
+    .info-box.yellow h3 .h-label { color: var(--ink); text-decoration: none; }
 
     .info-box p {
       margin: 0;
-      font-size: 1.02rem;
+      font-size: 1.08rem;
+      font-weight: 500;
     }
 
-    .home-links-bar {
+    .chip-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 20px;
-      padding-top: 16px;
-      margin-top: 18px;
-      border-top: 2px dashed #e2dcf5;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .chip {
+      background: #ffffff;
+      border: 1.5px solid var(--yellow-line);
+      color: #713f12;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: default;
+    }
+
+    /* ---------- Home links ---------- */
+    .home-links-bar {
+      text-align: center;
+      padding-top: 22px;
+      margin-top: 30px;
+      border-top: 2px dashed var(--purple-line);
+    }
+
+    .links-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #9a94b3;
+      margin-bottom: 10px;
+    }
+
+    .links-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 30px;
     }
 
     .blue-link {
       background: none;
       border: none;
       padding: 0;
-      color: #1d4ed8;
-      font-size: 1.08rem;
+      color: var(--blue);
+      font-size: 1.2rem;
       font-weight: 700;
       text-decoration: underline;
-      text-underline-offset: 4px;
-      text-decoration-thickness: 2px;
+      text-underline-offset: 5px;
+      text-decoration-thickness: 2.5px;
       cursor: pointer;
+      transition: color 0.15s ease;
     }
 
+    .blue-link:hover { color: var(--purple); }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 1.05rem;
+    }
+
+    .card-promo {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      text-align: left;
+      background: linear-gradient(120deg, var(--purple) 0%, var(--accent-divider) 100%);
+      color: #ffffff;
+      border: 0;
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--purple-dark);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .card-promo:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--purple-dark); }
+    .card-promo:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--purple-dark); }
+
+    .card-promo-emoji {
+      font-size: 2.2rem;
+      line-height: 1;
+      animation: bob 2s ease-in-out infinite;
+    }
+
+    .card-promo-title {
+      display: block;
+      font-family: var(--font-fun);
+      font-weight: 700;
+      font-size: 1.35rem;
+      line-height: 1.2;
+    }
+
+    .card-promo-sub { display: block; font-size: 0.92rem; opacity: 0.9; }
+
+    .card-promo-arrow { margin-left: auto; font-size: 1.5rem; font-weight: 800; }
+
+    /* ---------- Jobs ---------- */
     .jobs-list {
       display: grid;
       gap: 12px;
-      margin: 18px 0 22px;
+      margin: 0 0 26px;
     }
 
     .job-row {
@@ -183,53 +481,70 @@
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      background: #faf8ff;
-      border: 1px solid #e2dcf5;
-      border-radius: 14px;
-      padding: 14px 16px;
+      background: #ffffff;
+      border: 2px solid var(--purple-line);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .job-person {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    .job-row:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 var(--accent-shadow);
     }
+
+    .job-person { display: flex; align-items: center; gap: 14px; }
 
     .job-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: #ede9fe;
-      color: #6d28d9;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.15rem;
+      font-size: 1.5rem;
       flex-shrink: 0;
     }
 
+    .job-row:nth-child(6n+1) .job-icon { background: #fef3c7; }
+    .job-row:nth-child(6n+2) .job-icon { background: #fce7f3; }
+    .job-row:nth-child(6n+3) .job-icon { background: #e0f2fe; }
+    .job-row:nth-child(6n+4) .job-icon { background: #dcfce7; }
+    .job-row:nth-child(6n+5) .job-icon { background: #ede9fe; }
+    .job-row:nth-child(6n+6) .job-icon { background: #ffedd5; }
+
     .job-name {
-      font-weight: 800;
-      font-size: 1.05rem;
-      color: #1e1b2e;
+      font-family: var(--font-fun);
+      font-weight: 600;
+      font-size: 1.3rem;
+      color: var(--ink);
     }
 
     .job-role {
-      background: #eef2ff;
-      color: #1d4ed8;
-      border: 1px solid #c7d2fe;
+      background: #eff4ff;
+      color: var(--blue);
+      border: 1.5px solid #c7d7fe;
       font-weight: 700;
-      font-size: 0.9rem;
-      padding: 6px 12px;
+      font-size: 0.88rem;
+      padding: 6px 14px;
       border-radius: 999px;
       white-space: nowrap;
     }
 
+    .job-role.top {
+      background: var(--purple);
+      color: #ffffff;
+      border-color: var(--purple);
+    }
+
+    /* ---------- Schedule ---------- */
     .table-wrap {
       overflow-x: auto;
-      margin: 16px 0 22px;
-      border-radius: 16px;
-      border: 2px solid #1e1b2e;
+      margin: 0 0 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--purple-line);
+      box-shadow: 0 6px 0 var(--accent-shadow);
     }
 
     table.schedule-table {
@@ -240,73 +555,332 @@
     }
 
     table.schedule-table th {
-      background: #6d28d9;
+      background: var(--purple);
       color: #ffffff;
-      font-size: 1.05rem;
-      padding: 12px 14px;
-      border: 1.5px solid #1e1b2e;
+      font-family: var(--font-fun);
+      font-weight: 600;
+      font-size: 1.2rem;
+      letter-spacing: 0.3px;
+      padding: 14px;
+      width: 50%;
+    }
+
+    table.schedule-table th.rest-th { background: var(--accent-mid); }
+
+    table.schedule-table th + th { border-left: 2px solid var(--accent-divider); }
+
+    .today-tag {
+      display: inline-block;
+      background: var(--yellow);
+      color: #713f12;
+      font-family: var(--font-body);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-left: 8px;
+      vertical-align: middle;
+      box-shadow: 0 2px 0 #ca8a04;
+      animation: bob 1.8s ease-in-out infinite;
     }
 
     table.schedule-table td {
-      padding: 12px 14px;
-      border: 1.5px solid #1e1b2e;
+      padding: 13px 14px;
+      border: 2px solid #ffffff;
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 1rem;
       vertical-align: middle;
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.2s ease;
     }
 
-    .slot-special { background: #fef9c3; color: #713f12; }
+    table.schedule-table td.rest-day { opacity: 0.5; }
+    table.schedule-table td.rest-day:hover { opacity: 0.85; }
+
+    .schedule-note {
+      margin: 0 0 24px;
+      text-align: center;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .slot-emoji { display: inline-block; margin-right: 6px; }
+
+    .slot-special { background: #fef3c7; color: #713f12; }
     .slot-art { background: #fce7f3; color: #831843; }
     .slot-gym { background: #dcfce7; color: #14532d; }
     .slot-reading { background: #e0f2fe; color: #0c4a6e; }
     .slot-meeting { background: #ede9fe; color: #4c1d95; }
     .slot-lunch { background: #ffedd5; color: #7c2d12; }
-    .slot-freeplay { background: #f0fdf4; color: #166534; }
+    .slot-freeplay { background: #ecfdf5; color: #166534; }
 
+    /* ---------- Calculators / forms ---------- */
     .calc-box {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 16px;
-      padding: 18px;
-      margin: 16px 0 20px;
+      background: #ffffff;
+      border: 2px dashed #cddcff;
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      margin: 0 0 26px;
     }
 
     .field-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
-      align-items: center;
-      margin: 12px 0;
+      gap: 16px;
+      align-items: flex-end;
+      margin: 10px 0 4px;
     }
 
-    label {
+    .field { display: flex; flex-direction: column; gap: 6px; }
+
+    label, .field-label {
       font-weight: 700;
       font-size: 0.95rem;
+      color: var(--ink);
     }
 
     input[type="date"],
+    input[type="text"],
     select {
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid #94a3b8;
-      font-size: 0.98rem;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--purple-line);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
       background: #ffffff;
-      color: #1e1b2e;
+      color: var(--ink);
+      min-width: 200px;
+      transition: border-color 0.15s ease;
     }
+
+    input[type="date"], select { cursor: pointer; }
+
+    input[type="date"]:hover,
+    input[type="text"]:hover,
+    select:hover { border-color: var(--accent-mid); }
+
+    input[type="date"]:focus,
+    input[type="text"]:focus,
+    select:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 4px var(--accent-glow); }
 
     .result-banner {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: #eef2ff;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #eff4ff;
       color: #1e3a8a;
       font-weight: 700;
+      font-size: 1.02rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
+    .result-banner::before { content: "🎟️"; font-size: 1.3rem; }
+
+    /* ---------- Member card maker ---------- */
+    .card-stage {
+      display: flex;
+      justify-content: center;
+      margin: 4px 0 26px;
+      perspective: 900px;
+    }
+
+    #memberCardCanvas {
+      display: block;
+      width: 100%;
+      max-width: 520px;
+      height: auto;
+      transform: rotate(-1.5deg);
+      filter: drop-shadow(0 8px 0 var(--accent-shadow)) drop-shadow(0 18px 28px rgba(31, 26, 51, 0.16));
+      transition: transform 0.25s ease;
+    }
+
+    #memberCardCanvas:hover { transform: rotate(0deg) scale(1.02); }
+
+    .maker-box {
+      background: var(--purple-soft);
+      border: 2px solid var(--purple-line);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .maker-two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .maker-two input,
+    .maker-two select { width: 100%; min-width: 0; }
+
+    .pick-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .emoji-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      border: 2px solid var(--purple-line);
+      background: #ffffff;
+      font-size: 1.6rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .emoji-btn:hover { transform: translateY(-2px) rotate(-4deg); }
+
+    .emoji-btn[aria-pressed="true"] {
+      border-color: var(--purple);
+      background: var(--accent-hover);
+      box-shadow: 0 3px 0 var(--purple);
+    }
+
+    .swatch-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 0 2px var(--purple-line);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .swatch-btn:hover { transform: scale(1.1); }
+
+    .swatch-btn[aria-pressed="true"] {
+      box-shadow: 0 0 0 3px var(--ink);
+      transform: scale(1.1);
+    }
+
+    .maker-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .maker-actions .btn-primary,
+    .maker-actions .btn-secondary { font-size: 1rem; padding: 13px 20px; }
+
+    .maker-tip {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Print just the member card, wallet-sized */
+    #printArea { display: none; }
+
+    @media print {
+      @page { margin: 0.5in; }
+      body { background: #ffffff !important; display: block; }
+      body > *:not(#printArea) { display: none !important; }
+      #printArea { display: block !important; text-align: center; }
+      #printArea img { width: 3.375in; height: auto; }
+      #printArea p { font-family: var(--font-body); font-size: 10pt; color: #555; }
+    }
+
+    /* ---------- Footer ---------- */
+    .site-footer {
+      background: #ffffff;
+      border-top: 2px solid var(--purple-line);
+    }
+
+    .footer-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 18px 16px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .footer-brand {
+      font-family: var(--font-fun);
+      font-weight: 700;
+      color: var(--purple);
+      font-size: 1.05rem;
+    }
+
+    .footer-where {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-links .blue-link { font-size: 0.95rem; text-decoration-thickness: 2px; }
+
+    .footer-qr {
+      border: 0;
+      background: var(--purple-soft);
+      color: var(--purple-dark);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 9px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .footer-qr:hover { background: var(--accent-hover); }
+
+    .theme-row {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 10px 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .theme-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .theme-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 0 2px #e5e3ee;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .theme-swatch:hover { transform: scale(1.12); }
+
+    .theme-swatch[aria-pressed="true"] {
+      box-shadow: 0 0 0 3px var(--ink);
+    }
+
+    /* ---------- QR modal ---------- */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(31, 26, 51, 0.55);
       display: none;
       align-items: center;
       justify-content: center;
@@ -314,31 +888,40 @@
       z-index: 1000;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-card {
       background: #ffffff;
-      border-radius: 22px;
+      border: 2px solid var(--purple-line);
+      border-radius: var(--radius-lg);
       max-width: 390px;
       width: 100%;
-      padding: 24px;
+      padding: 28px 24px 24px;
       text-align: center;
+      box-shadow: 0 8px 0 var(--accent-shadow);
+      animation: pop-in 0.22s ease;
     }
 
     .modal-card h3 {
-      margin: 0 0 8px;
-      color: #6d28d9;
+      margin: 0 0 6px;
+      font-family: var(--font-fun);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--purple);
     }
+
+    .modal-card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
 
     .qr-canvas-box {
       background: #ffffff;
       padding: 14px;
-      border-radius: 14px;
+      border: 3px solid var(--yellow-line);
+      border-radius: 18px;
       display: inline-block;
-      margin: 12px 0 16px;
+      margin: 16px 0 18px;
     }
+
+    .qr-canvas-box canvas { display: block; max-width: 100%; height: auto; }
 
     .modal-actions {
       display: flex;
@@ -347,53 +930,259 @@
       flex-wrap: wrap;
     }
 
-    .btn-primary {
-      background: #6d28d9;
-      color: #ffffff;
+    .btn-primary,
+    .btn-secondary {
       border: none;
-      padding: 10px 16px;
-      border-radius: 10px;
+      padding: 11px 18px;
+      border-radius: 12px;
       font-weight: 700;
+      font-size: 0.95rem;
       cursor: pointer;
     }
 
-    .btn-secondary {
-      background: #e2e8f0;
-      color: #1e1b2e;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
+    .btn-primary {
+      background: var(--purple);
+      color: #ffffff;
+      box-shadow: 0 3px 0 var(--purple-dark);
+    }
+
+    .btn-primary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--purple-dark); }
+
+    .btn-secondary { background: #f1f0f6; color: var(--ink); }
+    .btn-secondary:hover { background: #e7e5ef; }
+
+    /* ---------- Tablets ---------- */
+    @media (max-width: 980px) {
+      .topbar { justify-content: center; }
+      .header-right { justify-content: center; }
+    }
+
+    /* ---------- Phones ---------- */
+    @media (max-width: 640px) {
+      body { -webkit-tap-highlight-color: transparent; }
+
+      /* Header: brand + QR on row one, swipeable nav strip on row two */
+      .site-header { position: static; }
+      .topbar {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+          "brand qr"
+          "nav nav";
+        gap: 10px;
+        padding: 10px 12px;
+      }
+      .brand-mini { grid-area: brand; }
+      .header-right { display: contents; }
+      .qr-trigger {
+        grid-area: qr;
+        padding: 9px 13px;
+        font-size: 0.88rem;
+      }
+      .brand-badge { width: 38px; height: 38px; font-size: 1.15rem; }
+      .brand-name { font-size: 1.08rem; }
+
+      .nav-pills {
+        grid-area: nav;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x proximity;
+      }
+      .nav-pills::-webkit-scrollbar { display: none; }
+      .nav-pills.fade-right {
+        -webkit-mask-image: linear-gradient(to right, #000 82%, transparent);
+        mask-image: linear-gradient(to right, #000 82%, transparent);
+      }
+      .nav-pills.fade-left {
+        -webkit-mask-image: linear-gradient(to left, #000 82%, transparent);
+        mask-image: linear-gradient(to left, #000 82%, transparent);
+      }
+      .nav-pills.fade-left.fade-right {
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+        mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+      }
+      .nav-btn {
+        flex: 1 0 auto;
+        white-space: nowrap;
+        padding: 10px 12px;
+        font-size: 0.88rem;
+        scroll-snap-align: center;
+      }
+
+      /* Page spacing */
+      .shell { padding: 18px 12px 36px; }
+      .page-card { padding: 26px 16px; border-radius: 22px; }
+      .page-head { padding-bottom: 18px; margin-bottom: 20px; }
+      .page-sub { font-size: 0.95rem; }
+      h1.club-title { text-underline-offset: 8px; text-decoration-thickness: 4px; }
+
+      .info-box { padding: 16px 18px; margin-bottom: 16px; }
+      .info-box h3 { font-size: 1.25rem; }
+      .info-box p { font-size: 1.02rem; }
+
+      .card-promo { padding: 14px 16px; gap: 12px; }
+      .card-promo-title { font-size: 1.2rem; }
+      .card-promo-sub { font-size: 0.86rem; }
+
+      .home-links-bar { margin-top: 24px; }
+      .links-row { gap: 12px 22px; }
+      .blue-link { font-size: 1.1rem; padding: 4px 0; }
+
+      /* Jobs: icon on the left, name and role stacked */
+      .job-row {
+        display: grid;
+        grid-template-columns: 48px 1fr;
+        column-gap: 14px;
+        row-gap: 6px;
+        padding: 12px 14px;
+      }
+      .job-person { display: contents; }
+      .job-icon { grid-row: span 2; align-self: center; }
+      .job-name { align-self: end; font-size: 1.2rem; line-height: 1.2; }
+      .job-role {
+        justify-self: start;
+        align-self: start;
+        white-space: normal;
+        font-size: 0.82rem;
+        padding: 4px 12px;
+      }
+      .job-row:hover { transform: none; box-shadow: none; }
+
+      /* Schedule */
+      table.schedule-table th { font-size: 1.05rem; padding: 12px 8px; }
+      table.schedule-table td { padding: 12px 8px; font-size: 0.92rem; }
+      .slot-emoji { display: block; margin: 0 auto 2px; font-size: 1.15rem; }
+      .today-tag { display: table; margin: 5px auto 0; }
+
+      /* Forms: full-width, thumb-friendly fields */
+      .calc-box { padding: 16px; }
+      .field-row { flex-direction: column; align-items: stretch; gap: 14px; }
+      .field { width: 100%; }
+      input[type="date"],
+      input[type="text"],
+      select {
+        width: 100%;
+        min-width: 0;
+        min-height: 48px;
+        font-size: 16px; /* stops iPhone zooming in on tap */
+        -webkit-appearance: none;
+        appearance: none;
+      }
+      select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        padding-right: 40px;
+      }
+      .result-banner { font-size: 0.98rem; }
+
+      /* Card maker */
+      #memberCardCanvas { transform: rotate(-1deg); }
+      .maker-box { padding: 16px; }
+      .maker-two { grid-template-columns: 1fr; }
+      .emoji-grid, .color-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .maker-box > *, .maker-two > * { min-width: 0; }
+      .emoji-btn { width: 100%; height: auto; aspect-ratio: 1; font-size: 1.45rem; }
+      .swatch-btn { width: 100%; height: auto; aspect-ratio: 1; max-width: 46px; justify-self: center; }
+      .maker-actions button { flex: 1 1 100%; min-height: 50px; }
+
+      /* Footer */
+      .footer-inner {
+        flex-direction: column;
+        text-align: center;
+      }
+      .footer-links { justify-content: center; }
+      .theme-row {
+        justify-content: center;
+        padding-bottom: calc(18px + env(safe-area-inset-bottom));
+      }
+      .theme-swatch { width: 36px; height: 36px; }
+      .theme-label { width: 100%; text-align: center; }
+
+      /* QR pop-up */
+      .modal-card { padding: 22px 18px 18px; }
+      .modal-actions button { flex: 1; min-height: 46px; }
+    }
+
+    /* ---------- Very small phones ---------- */
+    @media (max-width: 380px) {
+      .brand-name, .brand-sub { white-space: nowrap; }
+      .qr-label { display: none; }
+      .qr-trigger { padding: 10px 12px; }
+      .qr-trigger svg { width: 20px; height: 20px; }
+      .emoji-btn { font-size: 1.25rem; border-radius: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <header class="topbar" aria-label="Club Navigation">
-      <div class="brand-mini">
-        <span class="brand-badge">S</span>
-        <span>S.A.M.E. C.L.U.B.</span>
+  <header class="site-header">
+    <div class="topbar" aria-label="Club Navigation">
+      <button type="button" class="brand-mini" id="brandBtn" data-route="home" aria-label="S.A.M.E. C.L.U.B. home">
+        <span class="brand-badge" aria-hidden="true">S</span>
+        <span class="brand-text">
+          <span class="brand-name">S.A.M.E. C.L.U.B.</span>
+          <span class="brand-sub">Kids &amp; Friends Club Hub</span>
+        </span>
+      </button>
+      <div class="header-right">
+        <nav class="nav-pills" id="topNav">
+          <button type="button" class="nav-btn active" data-route="home">Home</button>
+          <button type="button" class="nav-btn" data-route="schedule">Schedule</button>
+          <button type="button" class="nav-btn" data-route="jobs">Jobs</button>
+          <button type="button" class="nav-btn" data-route="member-card">My card</button>
+          <button type="button" class="nav-btn" data-route="adult-payments">Adult payments</button>
+          <button type="button" class="nav-btn" data-route="visiting">Visiting</button>
+        </nav>
+        <button type="button" class="qr-trigger" id="openQrBtn" aria-label="Show QR code">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>
+          <span class="qr-label">QR Code</span>
+        </button>
       </div>
-      <nav class="nav-pills" id="topNav">
-        <button type="button" class="nav-btn active" data-route="home">Home</button>
-        <button type="button" class="nav-btn" data-route="schedule">Schedule</button>
-        <button type="button" class="nav-btn" data-route="jobs">Jobs</button>
-        <button type="button" class="nav-btn" data-route="adult-payments">Adult payments</button>
-        <button type="button" class="nav-btn" data-route="visiting">Visiting</button>
-      </nav>
-      <button type="button" class="qr-trigger" id="openQrBtn">QR Code</button>
-    </header>
+    </div>
+  </header>
 
+  <div class="shell">
     <main id="appRoot" class="page-card"></main>
   </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">S.A.M.E. C.L.U.B.</div>
+        <div class="footer-where">Woodcliff Lake, NJ &nbsp;·&nbsp; San Diego, CA &nbsp;·&nbsp; Armonk, NY</div>
+      </div>
+      <div class="footer-links">
+        <button type="button" class="blue-link" data-route="home">Home</button>
+        <button type="button" class="blue-link" data-route="schedule">Schedule</button>
+        <button type="button" class="blue-link" data-route="jobs">Jobs</button>
+        <button type="button" class="blue-link" data-route="member-card">My card</button>
+        <button type="button" class="footer-qr" id="footerQrBtn">Show / Download QR</button>
+      </div>
+    </div>
+    <div class="theme-row" role="group" aria-label="Club color">
+      <span class="theme-label">🎨 Club color:</span>
+      <button type="button" class="theme-swatch" data-theme-pick="purple" aria-label="Purple" style="background:#7e22ce"></button>
+      <button type="button" class="theme-swatch" data-theme-pick="ocean" aria-label="Ocean blue" style="background:#0369a1"></button>
+      <button type="button" class="theme-swatch" data-theme-pick="green" aria-label="Green" style="background:#15803d"></button>
+      <button type="button" class="theme-swatch" data-theme-pick="sunset" aria-label="Sunset orange" style="background:#c2410c"></button>
+      <button type="button" class="theme-swatch" data-theme-pick="pink" aria-label="Pink" style="background:#be185d"></button>
+    </div>
+  </footer>
 
   <div class="modal-backdrop" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
     <div class="modal-card">
       <h3 id="qrModalTitle">S.A.M.E. C.L.U.B. QR Code</h3>
-      <p style="margin: 0; color: #5b5675; font-size: 0.92rem;">
-        Scan or save this QR code to open the club hub.
-      </p>
+      <p>Scan or save this QR code to open the club hub.</p>
       <div class="qr-canvas-box">
         <canvas id="qrCanvas" width="232" height="232" aria-label="QR Code"></canvas>
       </div>
@@ -404,9 +1193,16 @@
     </div>
   </div>
 
+  <div id="printArea" aria-hidden="true">
+    <img id="printImg" alt="" />
+    <p>✂️ Cut along the edge and keep it in your pocket!</p>
+  </div>
+
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
   <script>
     (function () {
-      var VALID_ROUTES = ["home", "jobs", "schedule", "adult-payments", "visiting"];
+      var VALID_ROUTES = ["home", "jobs", "schedule", "member-card", "adult-payments", "visiting"];
 
       var JOBS = [
         { name: "Marley", role: "Prez", icon: "👑" },
@@ -429,16 +1225,146 @@
         { weekday: "Meeting", weekend: "Free Play" }
       ];
 
-      function slotClass(label) {
+      var SLOT_STYLES = [
+        { match: "special", cls: "slot-special", emoji: "⭐" },
+        { match: "a.r.t", cls: "slot-art", emoji: "🎨" },
+        { match: "g.y.m", cls: "slot-gym", emoji: "🏃" },
+        { match: "reading", cls: "slot-reading", emoji: "📚" },
+        { match: "meeting", cls: "slot-meeting", emoji: "🗣️" },
+        { match: "lunch", cls: "slot-lunch", emoji: "🍕" },
+        { match: "free play", cls: "slot-freeplay", emoji: "🧸" }
+      ];
+
+      var DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+      /* ---------- Member card options ---------- */
+      var CARD_JOBS = ["Club Member", "Prez", "Vice Prez", "Secretary / Secret Keeper", "Officer", "Rookie Officer"];
+      var CARD_EMOJIS = ["🦄", "🐉", "🦖", "🚀", "⚽", "🎨", "🐶", "🦊", "🌈", "⭐", "🐼", "🍕"];
+      var CARD_COLORS = [
+        { id: "purple", label: "Purple", stops: ["#6d28d9", "#c026d3"] },
+        { id: "ocean", label: "Ocean blue", stops: ["#0369a1", "#0891b2"] },
+        { id: "green", label: "Green", stops: ["#15803d", "#65a30d"] },
+        { id: "sunset", label: "Sunset", stops: ["#ea580c", "#db2777"] },
+        { id: "pink", label: "Pink", stops: ["#be185d", "#9333ea"] },
+        { id: "rainbow", label: "Rainbow", stops: ["#ef4444", "#f59e0b", "#22c55e", "#3b82f6", "#8b5cf6"] }
+      ];
+
+      var THEME_CONFETTI = {
+        purple: "#7e22ce", ocean: "#0369a1", green: "#15803d", sunset: "#c2410c", pink: "#be185d"
+      };
+
+      /* ---------- Tiny storage helpers (storage can be blocked in some browsers) ---------- */
+      function store(key, value) {
+        try { localStorage.setItem(key, value); } catch (e) {}
+      }
+      function load(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+      }
+
+      var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* ---------- Confetti ---------- */
+      var confettiCanvas = document.getElementById("confettiCanvas");
+      var confettiCtx = confettiCanvas ? confettiCanvas.getContext("2d") : null;
+      var confettiBits = [];
+      var confettiRunning = false;
+
+      function currentThemeColor() {
+        var t = document.documentElement.getAttribute("data-theme") || "purple";
+        return THEME_CONFETTI[t] || THEME_CONFETTI.purple;
+      }
+
+      function sizeConfetti() {
+        if (!confettiCanvas) return;
+        var dpr = window.devicePixelRatio || 1;
+        confettiCanvas.width = window.innerWidth * dpr;
+        confettiCanvas.height = window.innerHeight * dpr;
+        confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // opts: { x, y } to burst from a point, or nothing to rain from the top
+      function confetti(opts) {
+        if (!confettiCtx || reduceMotion) return;
+        opts = opts || {};
+        sizeConfetti();
+        var colors = [currentThemeColor(), "#facc15", "#ec4899", "#3b82f6", "#22c55e", "#f97316"];
+        var count = opts.count || (opts.x != null ? 70 : 140);
+        for (var i = 0; i < count; i++) {
+          var burst = opts.x != null;
+          confettiBits.push({
+            x: burst ? opts.x : Math.random() * window.innerWidth,
+            y: burst ? opts.y : -20 - Math.random() * window.innerHeight * 0.3,
+            vx: burst ? (Math.random() - 0.5) * 14 : (Math.random() - 0.5) * 3,
+            vy: burst ? -Math.random() * 12 - 4 : Math.random() * 3 + 2,
+            size: Math.random() * 7 + 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * Math.PI,
+            vr: (Math.random() - 0.5) * 0.3,
+            round: Math.random() < 0.3
+          });
+        }
+        if (!confettiRunning) {
+          confettiRunning = true;
+          requestAnimationFrame(stepConfetti);
+        }
+      }
+
+      function stepConfetti() {
+        var h = window.innerHeight;
+        confettiCtx.clearRect(0, 0, window.innerWidth, h);
+        for (var i = confettiBits.length - 1; i >= 0; i--) {
+          var b = confettiBits[i];
+          b.vy += 0.22;
+          b.vx *= 0.99;
+          b.x += b.vx;
+          b.y += b.vy;
+          b.rot += b.vr;
+          if (b.y > h + 30) { confettiBits.splice(i, 1); continue; }
+          confettiCtx.save();
+          confettiCtx.translate(b.x, b.y);
+          confettiCtx.rotate(b.rot);
+          confettiCtx.fillStyle = b.color;
+          if (b.round) {
+            confettiCtx.beginPath();
+            confettiCtx.arc(0, 0, b.size / 2.4, 0, Math.PI * 2);
+            confettiCtx.fill();
+          } else {
+            confettiCtx.fillRect(-b.size / 2, -b.size / 4, b.size, b.size / 2);
+          }
+          confettiCtx.restore();
+        }
+        if (confettiBits.length) {
+          requestAnimationFrame(stepConfetti);
+        } else {
+          confettiRunning = false;
+          confettiCtx.clearRect(0, 0, window.innerWidth, h);
+        }
+      }
+
+      function burstFrom(el, count) {
+        if (!el) return;
+        var r = el.getBoundingClientRect();
+        confetti({ x: r.left + r.width / 2, y: r.top + r.height / 2, count: count });
+      }
+
+      function playAnim(el, cls) {
+        if (!el || reduceMotion) return;
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+        el.addEventListener("animationend", function done() {
+          el.classList.remove(cls);
+          el.removeEventListener("animationend", done);
+        });
+      }
+
+      /* ---------- Schedule ---------- */
+      function slotStyle(label) {
         var lower = label.toLowerCase();
-        if (lower.indexOf("special") !== -1) return "slot-special";
-        if (lower.indexOf("a.r.t") !== -1) return "slot-art";
-        if (lower.indexOf("g.y.m") !== -1) return "slot-gym";
-        if (lower.indexOf("reading") !== -1) return "slot-reading";
-        if (lower.indexOf("meeting") !== -1) return "slot-meeting";
-        if (lower.indexOf("lunch") !== -1) return "slot-lunch";
-        if (lower.indexOf("free play") !== -1) return "slot-freeplay";
-        return "";
+        for (var i = 0; i < SLOT_STYLES.length; i++) {
+          if (lower.indexOf(SLOT_STYLES[i].match) !== -1) return SLOT_STYLES[i];
+        }
+        return { cls: "", emoji: "" };
       }
 
       function computeSpans(values) {
@@ -462,94 +1388,440 @@
         return { spans: spans, skip: skip };
       }
 
+      function backLink() {
+        return '<button type="button" class="blue-link back-link" data-route="home">← Back to Home</button>';
+      }
+
+      /* ---------- Pages ---------- */
       function renderHome() {
         return (
-          '<span class="pill-tag">Welcome to the club</span>' +
+          '<div class="page-head">' +
+          '<span class="pill-tag">Welcome to the club!</span>' +
           '<h1 class="club-title">S.A.M.E. C.L.U.B.</h1>' +
-          '<div class="info-box"><h3>Rules</h3><p>Only kids who are under the age of 18 can join the S.A.M.E. C.L.U.B. for free. There is a schedule that will not change so everyone has to follow it.</p></div>' +
-          '<div class="info-box"><h3>Meeting locations</h3><p>Woodcliff Lake, New Jersey, San Diego, California, Armonk, New York</p></div>' +
+          '</div>' +
+          '<div class="info-box"><h3><span class="h-label">Rules</span> <span aria-hidden="true">📋</span></h3><p>Only kids who are under the age of 18 can join the S.A.M.E. C.L.U.B. for free. There is a schedule that will not change so everyone has to follow it.</p></div>' +
+          '<div class="info-box yellow"><h3><span class="h-label">Meeting locations</span> <span aria-hidden="true">📍</span></h3>' +
+          '<div class="chip-row"><span class="chip">Woodcliff Lake, NJ</span><span class="chip">San Diego, CA</span><span class="chip">Armonk, NY</span></div></div>' +
+          '<button type="button" class="card-promo" data-route="member-card">' +
+          '<span class="card-promo-emoji" aria-hidden="true">🪪</span>' +
+          '<span><span class="card-promo-title">Make your member card!</span>' +
+          '<span class="card-promo-sub">Pick your emoji and color, then print it out.</span></span>' +
+          '<span class="card-promo-arrow" aria-hidden="true">→</span>' +
+          '</button>' +
           '<div class="home-links-bar" aria-label="Club Page Links">' +
+          '<span class="links-label">Club pages</span>' +
+          '<div class="links-row">' +
           '<button type="button" class="blue-link" data-route="schedule">Schedule</button>' +
           '<button type="button" class="blue-link" data-route="jobs">Jobs</button>' +
           '<button type="button" class="blue-link" data-route="adult-payments">Adult payments</button>' +
           '<button type="button" class="blue-link" data-route="visiting">Visiting</button>' +
+          '</div>' +
           '</div>'
         );
       }
 
       function renderJobs() {
-        var rowsHtml = JOBS.map(function (item) {
+        var rowsHtml = JOBS.map(function (item, idx) {
           return (
             '<div class="job-row">' +
-            '<div class="job-person"><div class="job-icon">' + item.icon + '</div><div class="job-name">' + item.name + '</div></div>' +
-            '<span class="job-role">' + item.role + '</span>' +
+            '<div class="job-person"><div class="job-icon" aria-hidden="true">' + item.icon + '</div><div class="job-name">' + item.name + '</div></div>' +
+            '<span class="job-role' + (idx === 0 ? ' top' : '') + '">' + item.role + '</span>' +
             '</div>'
           );
         }).join("");
 
         return (
+          '<div class="page-head">' +
+          '<span class="pill-tag">Who does what</span>' +
           '<h2 class="page-heading">Club Jobs</h2>' +
-          '<p style="margin: 0 0 12px; color: #5b5675;">Official roles and officers for S.A.M.E. C.L.U.B.</p>' +
+          '<p class="page-sub">Official roles and officers for S.A.M.E. C.L.U.B.</p>' +
+          '</div>' +
           '<div class="jobs-list">' + rowsHtml + '</div>' +
-          '<button type="button" class="blue-link" data-route="home">Back to Home</button>'
+          backLink()
+        );
+      }
+
+      function scheduleCell(label, span, isToday) {
+        var s = slotStyle(label);
+        return (
+          '<td class="' + s.cls + (isToday ? '' : ' rest-day') + '"' + (span > 1 ? ' rowspan="' + span + '"' : '') + '>' +
+          (s.emoji ? '<span class="slot-emoji" aria-hidden="true">' + s.emoji + '</span>' : '') +
+          label + '</td>'
         );
       }
 
       function renderSchedule() {
+        var now = new Date();
+        var dayName = DAY_NAMES[now.getDay()];
+        var isWeekend = now.getDay() === 0 || now.getDay() === 6;
+        var todayTag = '<span class="today-tag">Today!</span>';
+
         var weekVals = SCHEDULE_ROWS.map(function (r) { return r.weekday; });
         var wkndVals = SCHEDULE_ROWS.map(function (r) { return r.weekend; });
         var weekSpan = computeSpans(weekVals);
         var wkndSpan = computeSpans(wkndVals);
 
         var bodyHtml = SCHEDULE_ROWS.map(function (row, idx) {
-          var leftCell = weekSpan.skip[idx]
-            ? ""
-            : '<td class="' + slotClass(row.weekday) + '"' + (weekSpan.spans[idx] > 1 ? ' rowspan="' + weekSpan.spans[idx] + '"' : '') + '>' + row.weekday + '</td>';
-
-          var rightCell = wkndSpan.skip[idx]
-            ? ""
-            : '<td class="' + slotClass(row.weekend) + '"' + (wkndSpan.spans[idx] > 1 ? ' rowspan="' + wkndSpan.spans[idx] + '"' : '') + '>' + row.weekend + '</td>';
-
+          var leftCell = weekSpan.skip[idx] ? "" : scheduleCell(row.weekday, weekSpan.spans[idx], !isWeekend);
+          var rightCell = wkndSpan.skip[idx] ? "" : scheduleCell(row.weekend, wkndSpan.spans[idx], isWeekend);
           return "<tr>" + leftCell + rightCell + "</tr>";
         }).join("");
 
         return (
+          '<div class="page-head">' +
+          '<span class="pill-tag">Today is ' + dayName + '</span>' +
           '<h2 class="page-heading">Club Schedule</h2>' +
-          '<p style="margin: 0 0 10px; color: #5b5675;">The schedule does not change so everyone follows it together.</p>' +
-          '<div class="table-wrap"><table class="schedule-table"><thead><tr><th>Weekdays</th><th>Sat + Sun</th></tr></thead><tbody>' + bodyHtml + '</tbody></table></div>' +
-          '<button type="button" class="blue-link" data-route="home">Back to Home</button>'
+          '<p class="page-sub">The schedule does not change so everyone follows it together.</p>' +
+          '</div>' +
+          '<div class="table-wrap"><table class="schedule-table"><thead><tr>' +
+          '<th class="' + (isWeekend ? 'rest-th' : '') + '">Weekdays' + (isWeekend ? '' : todayTag) + '</th>' +
+          '<th class="' + (isWeekend ? '' : 'rest-th') + '">Sat + Sun' + (isWeekend ? todayTag : '') + '</th>' +
+          '</tr></thead><tbody>' + bodyHtml + '</tbody></table></div>' +
+          '<p class="schedule-note">Follow the <strong>' + (isWeekend ? 'Sat + Sun' : 'Weekdays') + '</strong> column today. Tap an activity! 👆</p>' +
+          backLink()
+        );
+      }
+
+      function renderMemberCard() {
+        var emojiBtns = CARD_EMOJIS.map(function (e) {
+          return '<button type="button" class="emoji-btn" data-card-emoji="' + e + '" aria-pressed="false" aria-label="' + e + '">' + e + '</button>';
+        }).join("");
+
+        var colorBtns = CARD_COLORS.map(function (c) {
+          var bg = c.stops.length > 2
+            ? "linear-gradient(135deg," + c.stops.join(",") + ")"
+            : "linear-gradient(135deg," + c.stops[0] + "," + c.stops[1] + ")";
+          return '<button type="button" class="swatch-btn" data-card-color="' + c.id + '" aria-pressed="false" aria-label="' + c.label + '" style="background:' + bg + '"></button>';
+        }).join("");
+
+        var jobOptions = CARD_JOBS.map(function (j) {
+          return '<option value="' + j + '">' + j + '</option>';
+        }).join("");
+
+        return (
+          '<div class="page-head">' +
+          '<span class="pill-tag">Make it yours</span>' +
+          '<h2 class="page-heading">My Member Card</h2>' +
+          '<p class="page-sub">Pick your look, then print it or save the picture!</p>' +
+          '</div>' +
+          '<div class="card-stage"><canvas id="memberCardCanvas" width="1012" height="638" role="img" aria-label="Your S.A.M.E. C.L.U.B. member card"></canvas></div>' +
+          '<div class="maker-box">' +
+          '<div class="maker-two">' +
+          '<div class="field"><label for="cardName">Your name</label><input type="text" id="cardName" maxlength="16" placeholder="Type your name" autocomplete="off" /></div>' +
+          '<div class="field"><label for="cardJob">Club job</label><select id="cardJob">' + jobOptions + '</select></div>' +
+          '</div>' +
+          '<div><span class="field-label">Pick your emoji</span><div class="pick-grid emoji-grid" role="group" aria-label="Pick your emoji">' + emojiBtns + '</div></div>' +
+          '<div><span class="field-label">Card color</span><div class="pick-grid color-grid" role="group" aria-label="Card color">' + colorBtns + '</div></div>' +
+          '<div class="maker-actions">' +
+          '<button type="button" class="btn-primary" id="printCardBtn">🖨️ Print my card</button>' +
+          '<button type="button" class="btn-secondary" id="saveCardBtn">⬇️ Save picture</button>' +
+          '</div>' +
+          '<p class="maker-tip">It prints wallet-sized so you can cut it out. Your card stays on this device only.</p>' +
+          '</div>' +
+          backLink()
         );
       }
 
       function renderAdultPayments() {
         return (
+          '<div class="page-head">' +
+          '<span class="pill-tag">For grown-ups</span>' +
           '<h2 class="page-heading">Adult Payments</h2>' +
-          '<div class="info-box"><h3>Who Can Join</h3><p>Adults may join if they are members of the Smith family or close friends.</p></div>' +
-          '<div class="info-box"><h3>Membership Dues</h3><p>To stay a member of the S.A.M.E. C.L.U.B. you have to pay <strong>$8 every 4 months, cash only</strong>.</p></div>' +
+          '</div>' +
+          '<div class="info-box"><h3><span class="h-label">Who Can Join</span> <span aria-hidden="true">👨‍👩‍👧</span></h3><p>Adults may join if they are members of the Smith family or close friends.</p></div>' +
+          '<div class="info-box yellow"><h3><span class="h-label">Membership Dues</span> <span aria-hidden="true">💵</span></h3><p>To stay a member of the S.A.M.E. C.L.U.B. you have to pay <strong>$8 every 4 months, cash only</strong>.</p></div>' +
           '<div class="calc-box">' +
+          '<div class="field-row"><div class="field">' +
           '<label for="periodsSelect">How many 4-month periods?</label>' +
-          '<div class="field-row"><select id="periodsSelect"><option value="1" selected>1 period (4 months)</option><option value="2">2 periods (8 months)</option><option value="3">3 periods (12 months)</option></select></div>' +
+          '<select id="periodsSelect"><option value="1" selected>1 period (4 months)</option><option value="2">2 periods (8 months)</option><option value="3">3 periods (12 months)</option></select>' +
+          '</div></div>' +
           '<div class="result-banner" id="adultCalcResult">Total due: $8 cash (for 4 months)</div>' +
           '</div>' +
-          '<button type="button" class="blue-link" data-route="home">Back to Home</button>'
+          backLink()
         );
       }
 
       function renderVisiting() {
         return (
+          '<div class="page-head">' +
+          '<span class="pill-tag">Come hang out</span>' +
           '<h2 class="page-heading">Visiting</h2>' +
-          '<div class="info-box"><p style="font-size: 1.1rem; font-weight: 700;">Enter the date you would like to visit on, 1 dollar for 2 hours.</p></div>' +
+          '</div>' +
+          '<div class="info-box blue"><h3><span class="h-label">How visiting works</span> <span aria-hidden="true">🗓️</span></h3><p>Enter the date you would like to visit on, 1 dollar for 2 hours.</p></div>' +
           '<div class="calc-box">' +
           '<div class="field-row">' +
-          '<div><label for="visitDateInput">Visit date</label><br /><input type="date" id="visitDateInput" /></div>' +
-          '<div><label for="visitBlocksSelect">Time length ($1 per 2 hours)</label><br /><select id="visitBlocksSelect"><option value="1" selected>2 hours ($1)</option><option value="2">4 hours ($2)</option><option value="3">6 hours ($3)</option></select></div>' +
+          '<div class="field"><label for="visitDateInput">Visit date</label><input type="date" id="visitDateInput" /></div>' +
+          '<div class="field"><label for="visitBlocksSelect">Time length ($1 per 2 hours)</label><select id="visitBlocksSelect"><option value="1" selected>2 hours ($1)</option><option value="2">4 hours ($2)</option><option value="3">6 hours ($3)</option></select></div>' +
           '</div>' +
           '<div class="result-banner" id="visitSummary">Choose a visit date above to see your visit pass details.</div>' +
           '</div>' +
-          '<button type="button" class="blue-link" data-route="home">Back to Home</button>'
+          backLink()
         );
       }
 
+      /* ---------- Member card drawing ---------- */
+      var cardState = {
+        name: "",
+        job: "Club Member",
+        emoji: "🦄",
+        color: "purple"
+      };
+
+      (function loadCard() {
+        var raw = load("sameClubCard");
+        if (!raw) return;
+        try {
+          var saved = JSON.parse(raw);
+          if (typeof saved.name === "string") cardState.name = saved.name.slice(0, 16);
+          if (CARD_JOBS.indexOf(saved.job) !== -1) cardState.job = saved.job;
+          if (CARD_EMOJIS.indexOf(saved.emoji) !== -1) cardState.emoji = saved.emoji;
+          if (CARD_COLORS.some(function (c) { return c.id === saved.color; })) cardState.color = saved.color;
+        } catch (e) {}
+      })();
+
+      function memberNumber(name) {
+        var clean = (name || "").trim().toLowerCase();
+        if (!clean) return "0000";
+        var h = 7;
+        for (var i = 0; i < clean.length; i++) h = (h * 31 + clean.charCodeAt(i)) % 9000;
+        return String(1000 + h);
+      }
+
+      function roundRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function fitText(ctx, text, maxWidth, startSize, minSize, weight, family) {
+        var size = startSize;
+        ctx.font = weight + " " + size + "px " + family;
+        while (ctx.measureText(text).width > maxWidth && size > minSize) {
+          size -= 2;
+          ctx.font = weight + " " + size + "px " + family;
+        }
+        return size;
+      }
+
+      function drawMemberCard() {
+        var canvas = document.getElementById("memberCardCanvas");
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext("2d");
+        var W = canvas.width;
+        var H = canvas.height;
+        var FUN = '"Fredoka", "Trebuchet MS", sans-serif';
+        var BODY = '"Inter", "Segoe UI", Arial, sans-serif';
+        var EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+        var color = CARD_COLORS.filter(function (c) { return c.id === cardState.color; })[0] || CARD_COLORS[0];
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.save();
+        roundRectPath(ctx, 0, 0, W, H, 44);
+        ctx.clip();
+
+        // Background
+        var grad = ctx.createLinearGradient(0, 0, W, H);
+        color.stops.forEach(function (stop, i) {
+          grad.addColorStop(i / (color.stops.length - 1), stop);
+        });
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Bubbles and stars
+        ctx.fillStyle = "rgba(255,255,255,0.12)";
+        ctx.beginPath(); ctx.arc(W - 70, 70, 190, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(60, H - 20, 150, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.35)";
+        ctx.font = "28px " + BODY;
+        [[300, 210], [880, 250], [560, 120], [930, 430], [420, 560], [760, 520]].forEach(function (p) {
+          ctx.fillText("★", p[0], p[1]);
+        });
+
+        ctx.shadowColor = "rgba(0,0,0,0.22)";
+        ctx.shadowBlur = 6;
+        ctx.shadowOffsetY = 2;
+
+        // Club badge
+        ctx.fillStyle = "#facc15";
+        roundRectPath(ctx, 48, 42, 88, 88, 24);
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+        ctx.fillStyle = "#3b0764";
+        ctx.font = "700 56px " + FUN;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("S", 92, 89);
+
+        // Title
+        ctx.shadowColor = "rgba(0,0,0,0.22)";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 52px " + FUN;
+        ctx.fillText("S.A.M.E. C.L.U.B.", 160, 92);
+        ctx.font = "700 20px " + BODY;
+        ctx.fillStyle = "rgba(255,255,255,0.9)";
+        ctx.fillText("O F F I C I A L   M E M B E R   C A R D", 162, 124);
+
+        // Gold star sticker
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath(); ctx.arc(W - 96, 100, 50, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowColor = "transparent";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "56px " + BODY;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("★", W - 96, 102);
+
+        // Avatar
+        ctx.shadowColor = "rgba(0,0,0,0.22)";
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath(); ctx.arc(190, 350, 128, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowColor = "transparent";
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(190, 350, 116, 0, Math.PI * 2); ctx.fill();
+        ctx.font = "136px " + EMOJI;
+        ctx.fillText(cardState.emoji, 190, 360);
+
+        // Name and job
+        ctx.shadowColor = "rgba(0,0,0,0.22)";
+        ctx.shadowBlur = 6;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.font = "700 20px " + BODY;
+        ctx.fillText("N A M E", 352, 262);
+        ctx.fillStyle = "#ffffff";
+        var name = cardState.name.trim() || "Your Name";
+        fitText(ctx, name, W - 352 - 56, 80, 34, "700", FUN);
+        ctx.fillText(name, 350, 338);
+
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.font = "700 20px " + BODY;
+        ctx.fillText("C L U B   J O B", 352, 402);
+        ctx.fillStyle = "#ffffff";
+        fitText(ctx, cardState.job, W - 352 - 56, 44, 24, "600", FUN);
+        ctx.fillText(cardState.job, 350, 452);
+
+        // Bottom strip
+        ctx.shadowColor = "transparent";
+        ctx.fillStyle = "rgba(255,255,255,0.22)";
+        roundRectPath(ctx, 48, 524, W - 96, 70, 20);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 26px " + BODY;
+        ctx.textBaseline = "middle";
+        ctx.fillText("MEMBER No. " + memberNumber(cardState.name), 76, 560);
+        ctx.textAlign = "right";
+        ctx.fillText("SINCE " + new Date().getFullYear(), W - 76, 560);
+
+        ctx.restore();
+      }
+
+      function syncCardControls() {
+        var nameEl = document.getElementById("cardName");
+        var jobEl = document.getElementById("cardJob");
+        if (nameEl) nameEl.value = cardState.name;
+        if (jobEl) jobEl.value = cardState.job;
+        var eBtns = document.querySelectorAll("[data-card-emoji]");
+        for (var i = 0; i < eBtns.length; i++) {
+          eBtns[i].setAttribute("aria-pressed", eBtns[i].getAttribute("data-card-emoji") === cardState.emoji ? "true" : "false");
+        }
+        var cBtns = document.querySelectorAll("[data-card-color]");
+        for (var j = 0; j < cBtns.length; j++) {
+          cBtns[j].setAttribute("aria-pressed", cBtns[j].getAttribute("data-card-color") === cardState.color ? "true" : "false");
+        }
+      }
+
+      function saveCard() {
+        store("sameClubCard", JSON.stringify(cardState));
+      }
+
+      function cardFileName() {
+        var base = (cardState.name || "my").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        return "same-club-card-" + (base || "my") + ".png";
+      }
+
+      function bindCardMaker() {
+        syncCardControls();
+        drawMemberCard();
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(drawMemberCard);
+        }
+
+        var nameEl = document.getElementById("cardName");
+        var jobEl = document.getElementById("cardJob");
+        if (nameEl) {
+          nameEl.addEventListener("input", function () {
+            cardState.name = nameEl.value.slice(0, 16);
+            saveCard();
+            drawMemberCard();
+          });
+        }
+        if (jobEl) {
+          jobEl.addEventListener("change", function () {
+            cardState.job = jobEl.value;
+            saveCard();
+            drawMemberCard();
+          });
+        }
+
+        var root = document.getElementById("appRoot");
+        root.addEventListener("click", function (e) {
+          var eBtn = e.target.closest ? e.target.closest("[data-card-emoji]") : null;
+          var cBtn = e.target.closest ? e.target.closest("[data-card-color]") : null;
+          if (eBtn) {
+            cardState.emoji = eBtn.getAttribute("data-card-emoji");
+            playAnim(eBtn, "wiggle");
+          } else if (cBtn) {
+            cardState.color = cBtn.getAttribute("data-card-color");
+            playAnim(cBtn, "boing");
+          } else {
+            return;
+          }
+          saveCard();
+          syncCardControls();
+          drawMemberCard();
+          playAnim(document.getElementById("memberCardCanvas"), "boing");
+        });
+
+        var printBtn = document.getElementById("printCardBtn");
+        var saveBtn = document.getElementById("saveCardBtn");
+        if (printBtn) {
+          printBtn.addEventListener("click", function () {
+            var canvas = document.getElementById("memberCardCanvas");
+            var img = document.getElementById("printImg");
+            if (!canvas || !img) return;
+            img.onload = function () {
+              img.onload = null;
+              window.print();
+            };
+            img.src = canvas.toDataURL("image/png");
+          });
+        }
+        if (saveBtn) {
+          saveBtn.addEventListener("click", function () {
+            var canvas = document.getElementById("memberCardCanvas");
+            if (!canvas) return;
+            var link = document.createElement("a");
+            link.download = cardFileName();
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+            burstFrom(saveBtn, 60);
+          });
+        }
+      }
+
+      /* ---------- Page events ---------- */
       function bindPageEvents(route) {
         if (route === "adult-payments") {
           var sel = document.getElementById("periodsSelect");
@@ -564,49 +1836,104 @@
         if (route === "visiting") {
           var dateEl = document.getElementById("visitDateInput");
           var blocksEl = document.getElementById("visitBlocksSelect");
-          var out = document.getElementById("visitSummary");
+          var visitOut = document.getElementById("visitSummary");
           var updateVisit = function () {
-            if (!out) return;
+            if (!visitOut) return;
             var blocks = Number(blocksEl ? blocksEl.value : 1) || 1;
             var hours = blocks * 2;
             var cost = blocks * 1;
             var dateVal = dateEl ? dateEl.value : "";
             if (!dateVal) {
-              out.textContent = "Selected length: " + hours + " hours ($" + cost + "). Pick a date to complete your visit request.";
+              visitOut.textContent = "Selected length: " + hours + " hours ($" + cost + "). Pick a date to complete your visit request.";
             } else {
-              out.textContent = "Visit date: " + dateVal + " — " + hours + " hours for $" + cost + ".";
+              visitOut.textContent = "Visit date: " + dateVal + " — " + hours + " hours for $" + cost + ".";
             }
           };
           if (dateEl) dateEl.addEventListener("change", updateVisit);
           if (blocksEl) blocksEl.addEventListener("change", updateVisit);
         }
+        if (route === "member-card") {
+          bindCardMaker();
+        }
       }
 
-      function navigateTo(route) {
+      /* ---------- Router ---------- */
+      function render(route) {
         if (VALID_ROUTES.indexOf(route) === -1) {
           route = "home";
         }
-        var appRoot = document.getElementById("appRoot");
-        if (!appRoot) return;
+        var oldRoot = document.getElementById("appRoot");
+        if (!oldRoot) return;
+
+        // Swap in a fresh <main> so old page listeners don't pile up
+        var appRoot = oldRoot.cloneNode(false);
+        oldRoot.parentNode.replaceChild(appRoot, oldRoot);
 
         if (route === "home") appRoot.innerHTML = renderHome();
         else if (route === "jobs") appRoot.innerHTML = renderJobs();
         else if (route === "schedule") appRoot.innerHTML = renderSchedule();
+        else if (route === "member-card") appRoot.innerHTML = renderMemberCard();
         else if (route === "adult-payments") appRoot.innerHTML = renderAdultPayments();
         else if (route === "visiting") appRoot.innerHTML = renderVisiting();
 
         var navBtns = document.querySelectorAll("#topNav .nav-btn");
         for (var i = 0; i < navBtns.length; i++) {
           var btn = navBtns[i];
-          if (btn.getAttribute("data-route") === route) btn.classList.add("active");
-          else btn.classList.remove("active");
+          var isActive = btn.getAttribute("data-route") === route;
+          btn.classList.toggle("active", isActive);
+          if (isActive) btn.setAttribute("aria-current", "page");
+          else btn.removeAttribute("aria-current");
+          if (isActive && btn.parentNode.scrollWidth > btn.parentNode.clientWidth) {
+            var strip = btn.parentNode;
+            strip.scrollLeft = btn.offsetLeft - (strip.clientWidth - btn.offsetWidth) / 2;
+          }
         }
 
+        updateNavFade();
         bindPageEvents(route);
       }
 
+      // Fade the edges of the phone nav strip when more buttons are hidden off-screen
+      function updateNavFade() {
+        var strip = document.getElementById("topNav");
+        if (!strip) return;
+        var max = strip.scrollWidth - strip.clientWidth;
+        strip.classList.toggle("fade-left", max > 2 && strip.scrollLeft > 2);
+        strip.classList.toggle("fade-right", max > 2 && strip.scrollLeft < max - 2);
+      }
+
+      var topNavEl = document.getElementById("topNav");
+      if (topNavEl) topNavEl.addEventListener("scroll", updateNavFade, { passive: true });
+      window.addEventListener("resize", updateNavFade);
+
+      function currentRoute() {
+        return (window.location.hash || "").replace(/^#\/?/, "") || "home";
+      }
+
+      // Hash-based routing so the browser Back button and shared links work
+      function navigateTo(route) {
+        if (currentRoute() === route) {
+          render(route);
+        } else {
+          window.location.hash = route;
+        }
+        window.scrollTo(0, 0);
+      }
+
+      window.addEventListener("hashchange", function () {
+        render(currentRoute());
+      });
+
       document.addEventListener("click", function (event) {
         var target = event.target;
+
+        // Little wiggles and boings for kids to tap
+        var fun = target.closest ? target.closest(".schedule-table td, .job-row, .chip") : null;
+        if (fun) {
+          if (fun.classList.contains("job-row")) playAnim(fun.querySelector(".job-icon"), "wiggle");
+          else playAnim(fun, fun.tagName === "TD" ? "boing" : "wiggle");
+        }
+
         while (target && target !== document) {
           if (target.getAttribute && target.getAttribute("data-route")) {
             event.preventDefault();
@@ -617,8 +1944,43 @@
         }
       });
 
+      // Tapping the S badge = confetti!
+      var brandBtn = document.getElementById("brandBtn");
+      if (brandBtn) {
+        brandBtn.addEventListener("click", function () {
+          var badge = brandBtn.querySelector(".brand-badge");
+          playAnim(badge, "wiggle");
+          burstFrom(badge, 80);
+        });
+      }
+
+      /* ---------- Club color picker ---------- */
+      function applyTheme(theme) {
+        if (!THEME_CONFETTI[theme]) theme = "purple";
+        if (theme === "purple") document.documentElement.removeAttribute("data-theme");
+        else document.documentElement.setAttribute("data-theme", theme);
+        var sw = document.querySelectorAll("[data-theme-pick]");
+        for (var i = 0; i < sw.length; i++) {
+          sw[i].setAttribute("aria-pressed", sw[i].getAttribute("data-theme-pick") === theme ? "true" : "false");
+        }
+      }
+
+      applyTheme(load("sameClubTheme") || "purple");
+
+      var themeBtns = document.querySelectorAll("[data-theme-pick]");
+      for (var t = 0; t < themeBtns.length; t++) {
+        themeBtns[t].addEventListener("click", function () {
+          var theme = this.getAttribute("data-theme-pick");
+          applyTheme(theme);
+          store("sameClubTheme", theme);
+          burstFrom(this, 40);
+        });
+      }
+
+      /* ---------- QR code ---------- */
       var qrModal = document.getElementById("qrModal");
       var openQrBtn = document.getElementById("openQrBtn");
+      var footerQrBtn = document.getElementById("footerQrBtn");
       var closeQrBtn = document.getElementById("closeQrBtn");
       var downloadQrBtn = document.getElementById("downloadQrBtn");
       var qrCanvas = document.getElementById("qrCanvas");
@@ -662,28 +2024,31 @@
         }
       }
 
+      function openQr() {
+        drawProvidedQrCode(qrCanvas);
+        if (qrModal) qrModal.classList.add("open");
+        if (closeQrBtn) closeQrBtn.focus();
+      }
+
+      function closeQr() {
+        if (qrModal) qrModal.classList.remove("open");
+      }
+
       drawProvidedQrCode(qrCanvas);
 
-      if (openQrBtn) {
-        openQrBtn.addEventListener("click", function () {
-          drawProvidedQrCode(qrCanvas);
-          if (qrModal) qrModal.classList.add("open");
-        });
-      }
-
-      if (closeQrBtn) {
-        closeQrBtn.addEventListener("click", function () {
-          if (qrModal) qrModal.classList.remove("open");
-        });
-      }
+      if (openQrBtn) openQrBtn.addEventListener("click", openQr);
+      if (footerQrBtn) footerQrBtn.addEventListener("click", openQr);
+      if (closeQrBtn) closeQrBtn.addEventListener("click", closeQr);
 
       if (qrModal) {
         qrModal.addEventListener("click", function (e) {
-          if (e.target === qrModal) {
-            qrModal.classList.remove("open");
-          }
+          if (e.target === qrModal) closeQr();
         });
       }
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeQr();
+      });
 
       if (downloadQrBtn) {
         downloadQrBtn.addEventListener("click", function () {
@@ -695,7 +2060,13 @@
         });
       }
 
-      navigateTo("home");
+      /* ---------- Start ---------- */
+      var startRoute = currentRoute();
+      render(startRoute);
+      window.addEventListener("resize", sizeConfetti);
+      if (startRoute === "home") {
+        setTimeout(function () { confetti(); }, 350);
+      }
     })();
   </script>
 </body>
